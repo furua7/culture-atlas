@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Culture Atlas</title>
+<!-- Bootstrap Icons 1.11.3
+The MIT License (MIT)
+
+Copyright (c) 2019-2024 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+ -->
+<link rel="stylesheet" href="styles.css"></head>
+<body><div id="atlas">
+<header><button class="brand" id="home"><i aria-hidden="true" class="icon book"></i>Culture Atlas</button>
+<nav aria-label="Main"><button id="explore">Explore eras</button><button id="about">About</button><button aria-label="Search" id="search"><i aria-hidden="true" class="icon search"></i></button></nav></header>
+<main><section id="copy" aria-live="polite"><p class="place" id="place"></p><h1 id="date"></h1><h2 id="title"></h2><p id="intro"></p><button class="cta" id="action"></button></section><section aria-label="Explore objects" id="stage"></section></main>
+<footer aria-label="Illustrated timeline"><button id="prev" class="circle" aria-label="Previous room"><i aria-hidden="true" class="icon arrow-left"></i></button><div id="ruler"></div><button id="next" class="circle" aria-label="Next room"><i aria-hidden="true" class="icon arrow-right"></i></button></footer>
+</div>
+<dialog id="drawer" aria-labelledby="section"><div class="top"><button id="back"><i aria-hidden="true" class="icon chevron-left"></i> Back</button><span id="section"></span><button aria-label="Close" id="close"><i aria-hidden="true" class="icon x-lg"></i></button></div><article id="panel"></article></dialog>
+<template id="cafe"><div class="room "><img src="assets/cafe.png" alt="" draggable="false"></div></template>
+<template id="gift"><div class="room square"><img src="assets/gift.png" alt="" draggable="false"></div></template>
+<template id="desk"><div class="room square"><img src="assets/desk.png" alt="" draggable="false"></div></template>
+<script src="vendor/three.min.js"></script>
+<script src="rooms.js"></script>
+<script src="viewer.js"></script>
+<script src="atlas.js"></script>
+<script>
+fetch('Culture-Atlas.json')
+  .then(response => {
+    if (!response.ok) throw new Error('Could not load the archive')
+    return response.json()
+  })
+  .then(startAtlas)
+  .catch(error => {
+    document.getElementById('intro').textContent = 'Unable to open the archive. Serve this folder over HTTP and reload the page.'
+    console.error(error)
+  })
+</script>
+</body></html>
