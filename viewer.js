@@ -163,11 +163,27 @@ function createViewer(stage,createButton,icon,openItem) {
   });
   return function display(room){
     if(model)scene.remove(model.room);
-    if(!cache.has(room.year))cache.set(room.year,makeRoom(T,room.year));
+    if(!cache.has(room.year))cache.set(room.year,makeRoom(T,room.year,room));
     model=cache.get(room.year);
+    // Keep nearby visits fast without accumulating 26 rooms' GPU resources.
+    cache.delete(room.year);
+    cache.set(room.year,model);
+    if(cache.size>3){
+      const key=cache.keys().next().value;
+      const resources=new Set();
+      cache.get(key).room.traverse(part=>{
+        if(!part.isMesh)return;
+        resources.add(part.geometry);
+        resources.add(part.material);
+        if(part.material.map)resources.add(part.material.map);
+      });
+      resources.forEach(resource=>resource.dispose());
+      cache.delete(key);
+    }
+    canvas.setAttribute('aria-label',room.title+'. Drag to rotate, Shift-drag to pan, scroll to zoom, or use arrow keys, plus, minus and Home.');
     scene.add(model.room);
-    ambient.color.set(room.year===2000?0xe0edff:0xfff5e7);
-    sun.color.set(room.year===2000?0xffffff:0xffe6c2);
+    ambient.color.set(room.year>=2000?0xe0edff:0xfff5e7);
+    sun.color.set(room.year>=2000?0xffffff:0xffe6c2);
     renderer.shadowMap.needsUpdate=true;
     markers.replaceChildren();
     for(const [name,,,id] of room.pins){

@@ -1,6 +1,6 @@
 # Culture Atlas
 
-A time-traveling collection of three interactive miniature rooms, 531 sourced stories, 20 topics and 81 paths. Each scene is an artistic interpretation, not an exact reconstruction of a single interior.
+A time-traveling collection of 26 interactive 3D miniature rooms, 531 sourced stories, 20 topics and 81 paths. Each scene is an artistic interpretation, not an exact reconstruction of a single interior.
 
 ## Run locally
 
@@ -13,6 +13,12 @@ Serve this directory with a static web server such as `python -m http.server 800
 - Use the bottom timeline to change illustrated rooms. Explore eras contains the chronological archive and story paths, including the history of jeans.
 - Press / to search. Use left and right arrows to change rooms when focus is outside the 3D viewer.
 
+## Timeline
+
+The 26 illustrated stops span the 1800s to the current 2025–now chapter: one stop per decade through the 1990s, then one every five years. The first visit opens in the 1920s. Select a date on the ruler, use the arrows, or jump with Explore eras. Share a room using its URL fragment (for example, #1890 or #1970). Search a year to open its period and browse its records. Earlier and cross-period material is available through the archive.
+
+The 82 markers connect physical objects to evidence, comparisons and related searches. Each entry identifies the period and place it documents. Rooms are composite illustrations; nearby periods and international comparisons appear together. Try changing the shopping list in the 1940s, comparing smartphone access in the 2015–19 room, or opening From bootcut to baggy in Explore eras.
+
 ## Research
 
 Culture-Atlas.json contains the source register, evidence cards, topic index and timeline. The scope is global with a US emphasis. The latest research cutoff is December 25, 2026. The archive distinguishes documented examples from measured trends. Source links do not confer permission to reproduce third-party material.
@@ -22,6 +28,6 @@ Culture-Atlas.json contains the source register, evidence cards, topic index and
 
 ## How the rooms work
 
-The room models in `rooms.js` are built from solid meshes and procedural textures. The orthographic camera in `viewer.js` projects story markers from model coordinates and hides foreground walls when you turn a room around. The three illustrations in the assets folder are fallbacks for browsers without WebGL.
+The room models in `rooms.js` are built from solid meshes and procedural textures. The orthographic camera in `viewer.js` projects story markers from model coordinates and hides foreground walls when you turn a room around. Without WebGL, the original three rooms use illustrated fallbacks and the other periods present their objects as a linked reading list. Only the three most recently visited scenes are cached. Evicted geometries, materials and textures are disposed.
 
 Three.js r160 and Bootstrap Icons are used under the MIT license. Their notices are included in the vendored library and HTML, respectively.
