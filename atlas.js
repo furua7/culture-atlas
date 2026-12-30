@@ -273,7 +273,11 @@ timelineBar.addEventListener('wheel',event=>{
  const next=destination+direction
  if(next>=0&&next<rooms.length)travel(next,'wheel')
 },{passive:false})
-window.addEventListener('popstate',()=>travel(initialRoom(),'history'))
+window.addEventListener('popstate',()=>{
+ if(location.hash==='#play'){launchGame();return}
+ if(gameActive)exitGame()
+ travel(initialRoom(),'history')
+})
 $('prev').onclick=()=>travel(destination-1)
 $('next').onclick=()=>travel(destination+1)
 $('action').onclick=()=>openItem(rooms[index].pins[0][3])
@@ -524,9 +528,66 @@ function about(){
  return 'About'
 }
 document.addEventListener('keydown',e=>{
- if(dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
+ if(gameActive||dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();travel(destination+(e.key==='ArrowRight'?1:-1))}
  if(e.key==='/'){e.preventDefault();show(()=>search())}
 })
+let gameActive=false,gameLoading,game
+const inspector=['localhost','127.0.0.1','[::1]',''].includes(location.hostname)&&new URLSearchParams(location.search).get('inspect')==='1'
+const games=[{title:'EraGuessr',intro:'What year is this?',run:launchGame}]
+$('play').onclick=()=>show(()=>{
+ panel.innerHTML='<h2>Play</h2><p>Step into a new miniature world. Look closely at what people wore, played and kept, then place the scene in time.</p>'
+ for(const item of games)linkRow(item.title,item.intro,item.run)
+ panel.insertAdjacentHTML('beforeend','<p class="meta">Unlimited practice · No timer · 1,000 points per round</p>')
+ if(inspector)linkRow('Scene inspector','Local development only',()=>launchGame(true))
+ return 'Culture Atlas'
+})
+function loadGame(){
+ if(window.startEraGame&&window.EraBank&&typeof buildEraScene==='function')return Promise.resolve()
+ if(!gameLoading)gameLoading=Promise.all(['era-bank.js','era-models.js','era-game.js'].map(path=>new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src=path;script.onload=resolve;script.onerror=reject
+  document.head.append(script)
+ }))).catch(error=>{gameLoading=null;throw error})
+ return gameLoading
+}
+async function launchGame(inspect=false){
+ if(gameActive||changing)return
+ if(!viewer){
+  show(()=>{panel.innerHTML='<h2>3D view unavailable</h2><p>EraGuessr needs WebGL to show the clues fairly. Try a WebGL-enabled browser, or explore these illustrated stories instead.</p>'
+   linkRow('Browse the archive','All stories',()=>show(()=>search()))
+   return 'Play'})
+  return
+ }
+ try{
+  await loadGame()
+  if(gameActive||changing)return
+  if(dialog.open)dialog.close()
+  game??=window.startEraGame({viewer,atlas,entries,sources,exit:exitGame,inspector})
+  gameActive=true
+  if(location.hash!=='#play')history.pushState(null,'','#play')
+  $('atlas').hidden=true;document.body.classList.add('playing')
+  game.open(inspector&&inspect===true)
+ }catch(error){
+  if(gameActive)exitGame()
+  console.error(error)
+  show(()=>{panel.innerHTML='<h2>Unable to open the game</h2><p>Check your connection and try again.</p>';linkRow('Retry','EraGuessr',()=>launchGame());return 'Play'})
+ }
+}
+function exitGame(year){
+ if(!gameActive)return
+ gameActive=false
+ game.hide()
+ $('atlas').hidden=false;document.body.classList.remove('playing')
+ $('stage').append(viewer.root)
+ if(location.hash==='#play')history.replaceState(null,'','#'+rooms[index].year)
+ renderRoom(index)
+ if(year){
+  const n=rooms.findLastIndex(r=>r.year<=year)
+  if(n>=0)travel(n)
+ }
+ $('play').focus({preventScroll:true})
+}
 renderRoom(index)
+if(inspector||location.hash==='#play')launchGame(inspector)
 }

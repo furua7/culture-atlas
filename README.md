@@ -6,6 +6,10 @@ A time-traveling collection of 26 interactive 3D miniature rooms, 531 sourced st
 
 Serve this directory with a static web server such as `python -m http.server 8000`, then visit http://localhost:8000/. No package installation or build step is required. The interactive rooms use Three.js and WebGL. The archive remains available independently of the renderer.
 
+## Play
+
+Choose **Play → EraGuessr** to date one of 105 original 3D scenes, from 1800 to 2025. Practice is unlimited. Every year within the accepted range earns full points. After guessing, turn on numbered clues, review sources, or explore the corresponding Atlas era. See the [game and scene authoring guide](./ERAGUESSR.md) for scoring, inspection, research limits and future daily mode.
+
 ## Explore
 
 - Drag the room to orbit. Shift-drag to pan. Scroll or pinch to zoom. Reset restores the original view.

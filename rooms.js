@@ -161,6 +161,9 @@ function makeRoom(THREE, period, exhibit) {
     batchFurniture(T,room,wallLeft,wallBack);
     return {room,wallLeft,wallBack,anchors};
   }
+  // The puzzle builder shares primitives, not any existing exhibition.
+  if(exhibit?.puzzle)return buildEraScene({T,room,wallLeft,wallBack,surface,shape,mesh,
+    group,box,cyl,ring,ball,rod,wire,lamp,framed,rug,plant,books,pi,oak,dark,brass,ebony,milk,lit},exhibit.puzzle);
   if(exhibit?.paint)return gallery(exhibit);
   const modern=period===2000, cafe=period===1920;
   const wallColor=modern?'#c7c6f4':cafe?'#fde2ad':oak;

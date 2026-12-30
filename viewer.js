@@ -32,7 +32,7 @@ function createViewer(stage,createButton,icon,openItem) {
   const pointers=new Map();
   const cache=new Map();
   let panX=0,panY=0;
-  let model, yaw, tilt, zoom, width, height, frame=0, lastDistance=0;
+  let puzzle=false, review=false, model, yaw, tilt, zoom, width, height, frame=0, lastDistance=0;
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
   // Offsets belong to the camera, not a transformed screenshot. The room
   // turns in depth and every pin follows the same projection on every frame.
@@ -91,6 +91,7 @@ function createViewer(stage,createButton,icon,openItem) {
     }
     renderer.render(scene,camera);
     // Offset crowded labels only as far as necessary for a usable hit target.
+    if(puzzle&&!review)return;
     const visible=[];
     for(const [i,anchor] of model.anchors.entries()){
       const point=new T.Vector3(...anchor).project(camera);
@@ -154,7 +155,7 @@ function createViewer(stage,createButton,icon,openItem) {
   }
   function magnify(factor){
     takeControl();
-    zoom=clamp(zoom*factor,.68,2.22);
+    zoom=clamp(zoom*factor,.68,puzzle?3.6:2.22);
     update();
   }
   root.querySelector('.orbit').onclick=e=>{
@@ -182,6 +183,10 @@ function createViewer(stage,createButton,icon,openItem) {
     if(pointers.size===2){
       const next=distance();
       if(lastDistance>1)magnify(next/lastDistance);
+      // Each moving finger contributes half the change of the midpoint.
+      panX=clamp(panX-(e.clientX-prev.x)/width,-1.05,1.05);
+      panY=clamp(panY+(e.clientY-prev.y)/height,-1.05,1.05);
+      update();
       lastDistance=next;
     }else if(pointers.size===1){
       if(e.shiftKey){
@@ -202,6 +207,12 @@ function createViewer(stage,createButton,icon,openItem) {
   },{passive:false});
   canvas.ondblclick=reset;
   canvas.onkeydown=e=>{
+    if(e.shiftKey&&e.key.startsWith('Arrow')){
+      e.preventDefault();e.stopPropagation();
+      panX=clamp(panX+(e.key==='ArrowLeft'?-.09:e.key==='ArrowRight'?.09:0),-1,1);
+      panY=clamp(panY+(e.key==='ArrowDown'?-.09:e.key==='ArrowUp'?.09:0),-1,1);
+      update();return;
+    }
     const controls={ArrowRight:()=>orbit(.15,0),ArrowLeft:()=>orbit(-.15,0),ArrowUp:()=>orbit(0,.1),ArrowDown:()=>orbit(0,-.1),'+':()=>magnify(1.13),'=':()=>magnify(1.13),'-':()=>magnify(.88),Home:reset};
     if(Object.hasOwn(controls,e.key)){
       e.stopPropagation();
@@ -215,11 +226,14 @@ function createViewer(stage,createButton,icon,openItem) {
   });
   function display(room,direction,duration){
     if(model)scene.remove(model.room);
-    if(!cache.has(room.year))cache.set(room.year,makeRoom(T,room.year,room));
-    model=cache.get(room.year);
+    puzzle=!!room.puzzle;
+    review=false;
+    const cacheKey=room.puzzle?.id||room.year;
+    if(!cache.has(cacheKey))cache.set(cacheKey,makeRoom(T,room.year,room));
+    model=cache.get(cacheKey);
     // Keep nearby visits fast without accumulating 26 rooms' GPU resources.
-    cache.delete(room.year);
-    cache.set(room.year,model);
+    cache.delete(cacheKey);
+    cache.set(cacheKey,model);
     if(cache.size>3){
       const key=cache.keys().next().value;
       const resources=new Set();
@@ -247,5 +261,16 @@ function createViewer(stage,createButton,icon,openItem) {
     reset();
     if(duration)fly(direction*2.04,direction*.78,0,0,duration,true);
   }
-  return {display,leave,settle};
+  function clues(names=[],select){
+    if(!puzzle)return;
+    review=names.length>0;
+    markers.replaceChildren();
+    names.forEach((name,i)=>{
+      const pin=createButton(markers,'<span class="dot">'+(i+1)+'</span>',()=>select(i),'pin');
+      pin.setAttribute('aria-label',name);
+    });
+    update();
+  }
+  return {display,leave,settle,clues,root,reset,size,
+    diagnostics:()=>({cache:cache.size,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,...renderer.info.memory})};
 }
