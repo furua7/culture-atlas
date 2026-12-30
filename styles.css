@@ -14,6 +14,8 @@ body:before{content:"";position:fixed;inset:0;background:url('assets/paper.png')
 body[data-era="1980"]{--red:#a62c2e;--ink:#192432;--page:#f4ecdf}
 body[data-era="2000"]{--red:#364fbe;--ink:#14235a;--page:#e4eaff}
 body[data-era="2000"]:before{opacity:.12}
+@media(prefers-reduced-motion:no-preference){body:before{transition:opacity .35s}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
 button,a,select,input{font:inherit;color:inherit;touch-action:manipulation}
 button{cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:4px}
@@ -59,7 +61,7 @@ h2{font-size:clamp(28px,3.38vw,70px);line-height:1.09;letter-spacing:-.042em}
 .pin.primary .dot{width:14px;border-width:2px}
 .pin.primary i{display:none}
 .pin.primary:hover .dot{transform:scale(1.4)}
-footer{display:flex;gap:1.85vw;align-items:center;padding:0 .45vw 2.5vh;min-height:84px}
+footer{display:flex;gap:1.85vw;align-items:center;margin-inline:calc(-1 * var(--pad));padding:0 calc(var(--pad) + .45vw) 2.5vh;min-height:84px}
 .circle{display:grid;place-items:center;border:1.5px solid;border-radius:50%;font-size:clamp(21px,1.8vw,36px);width:1.75em;aspect-ratio:1;flex:none}
 #ruler{display:flex;flex:1;position:relative;height:68px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
 #ruler::-webkit-scrollbar{display:none}
@@ -94,7 +96,7 @@ select{margin:12px 0 16px;max-width:100%}
 #panel strong{color:var(--red)}
 #panel .number{font-size:56px;display:block;line-height:1.1}
 @keyframes arrive{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:no-preference){.room,.enter,dialog[open]{animation:arrive .32s ease-out}}
+@media(prefers-reduced-motion:no-preference){.enter,dialog[open]{animation:arrive .32s ease-out}}
 @media(min-width:761px) and (min-aspect-ratio:9/10) and (max-aspect-ratio:5/4){#stage{width:75%}#intro{max-width:12.5em}}
 @media(min-width:761px) and (min-aspect-ratio:17/10){#copy{transform:none}#intro{font-size:clamp(17px,3.5vh,28px)}.place{font-size:clamp(12px,2.5vh,20px)}h2{font-size:6vh}.cta{font-size:3.2vh}}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
@@ -121,7 +123,7 @@ h2{font-size:clamp(28px,6.5vw,40px)}
 .room.square{width:min(100%,49svh)}
 .callout{font-size:14px;right:0;top:81%}
 .pin .dot{width:25px}
-footer{gap:8px;min-height:76px;padding:0 0 10px}
+footer{gap:8px;min-height:76px;padding:0 var(--pad) 10px}
 .tick{font-size:clamp(14px,3.8vw,20px)}
 .circle{font-size:19px;width:1.9em}
 }

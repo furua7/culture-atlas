@@ -76,8 +76,6 @@ function renderRoom(n){
  $('title').textContent=r.title
  $('intro').textContent=r.intro
  $('action').innerHTML=r.cta+icon('arrow-up-right')
- $('copy').getAnimations().forEach(a=>a.cancel())
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('copy').animate([{opacity:0},{opacity:1}],{duration:290})
  if(display3D) display3D(r)
  else showStill(r)
  $('ruler').querySelectorAll('button').forEach((btn,i)=>{if(i===index)btn.setAttribute('aria-current','date');else btn.removeAttribute('aria-current')})
@@ -127,12 +125,63 @@ function positionLine(){
 }
 new ResizeObserver(positionLine).observe($('stage'))
 window.addEventListener('resize',positionLine)
-function travel(i){
+const exhibit=document.querySelector('main')
+const timelineBar=document.querySelector('footer')
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let destination=index
+let navigation='direct'
+let changing=false
+
+function travel(i,source='direct'){
  if(dialog.open)dialog.close()
- renderRoom(i)
+ // Repeated input advances from the requested date, even mid-fade.
+ destination=(i+rooms.length)%rooms.length
+ navigation=source
+ if(changing)return
+ if(destination!==index)changeRoom()
+ else centerTimeline()
+}
+
+function swapRoom(){
+ const top=timelineBar.getBoundingClientRect().top
+ renderRoom(destination)
+ if(navigation==='history')return
  const key='#'+rooms[index].year
  if(location.hash!==key)history.pushState(null,'',key)
- window.scrollTo(0,0)
+ // On short screens keep the timeline under the pointer for the next notch.
+ if(navigation==='wheel')window.scrollBy(0,timelineBar.getBoundingClientRect().top-top)
+ else window.scrollTo(0,0)
+}
+
+async function changeRoom(){
+ changing=true
+ try{
+  while(index!==destination){
+   if(reducedMotion.matches||!exhibit.animate){
+    swapRoom()
+    continue
+   }
+   // Fade the entire exhibit as one layer, leaving the ruler interactive.
+   // Coalesce rapid input before building the next set of meshes.
+   const out=exhibit.animate([{opacity:1},{opacity:0}],{
+    duration:155,easing:'ease-in',fill:'forwards'
+   })
+   try{
+    await out.finished
+    if(index!==destination)swapRoom()
+    // The viewer draws in requestAnimationFrame. Hold the old layer at zero
+    // until the new canvas and its projected markers have been drawn.
+    await new Promise(requestAnimationFrame)
+   }finally{
+    out.cancel()
+   }
+   if(!reducedMotion.matches){
+    await exhibit.animate([{opacity:0},{opacity:1}],{duration:235,easing:'ease-out'}).finished
+   }
+  }
+ }finally{
+  changing=false
+ }
 }
 function createButton(host,markup,action,cls='row'){
  const b=document.createElement('button')
@@ -150,12 +199,43 @@ function centerTimeline(){
  ruler.scrollLeft+=distance+(active.getBoundingClientRect().width-ruler.clientWidth)/2
 }
 new ResizeObserver(centerTimeline).observe(ruler)
-window.addEventListener('popstate',()=>{
- if(dialog.open)dialog.close()
- renderRoom(initialRoom())
-})
-$('prev').onclick=()=>travel(index-1)
-$('next').onclick=()=>travel(index+1)
+// Wheel only owns the bottom strip. Leave horizontal trackpad swipes,
+// browser zoom and the 3D canvas's own zoom controls alone.
+let wheelDirection=0,lastWheel=-Infinity,lastStep=-Infinity,wheelPixels=0
+timelineBar.addEventListener('wheel',event=>{
+ if(dialog.open||event.ctrlKey||event.metaKey||!event.deltaY||
+    Math.abs(event.deltaX)>Math.abs(event.deltaY))return
+ event.preventDefault()
+ const now=performance.now(),direction=Math.sign(event.deltaY)
+ const fresh=now-lastWheel>145||direction!==wheelDirection
+ if(fresh){
+  wheelPixels=0
+  lastStep=-Infinity
+ }
+ lastWheel=now
+ wheelDirection=direction
+ // Line and page events already represent discrete steps. Pixel events
+ // can be a mouse notch or a stream of small trackpad deltas.
+ if(event.deltaMode===0){
+  const distance=Math.abs(event.deltaY)
+  if(distance>=80){
+   if(now-lastStep<65)return
+  }else{
+   // A gentle beginning needs little travel. Require a deliberate continued
+   // movement after the first step, ignoring momentum during the cooldown.
+   if(now-lastStep<260)return
+   wheelPixels+=distance
+   if(wheelPixels<(lastStep===-Infinity?12:52))return
+  }
+ }
+ wheelPixels=0
+ lastStep=now
+ const next=destination+direction
+ if(next>=0&&next<rooms.length)travel(next,'wheel')
+},{passive:false})
+window.addEventListener('popstate',()=>travel(initialRoom(),'history'))
+$('prev').onclick=()=>travel(destination-1)
+$('next').onclick=()=>travel(destination+1)
 $('action').onclick=()=>openItem(rooms[index].pins[0][3])
 $('home').onclick=()=>travel(homeRoom)
 $('explore').onclick=()=>show(eraIndex)
@@ -365,13 +445,13 @@ function jeans(){
  return 'Clothing'
 }
 function about(){
- panel.innerHTML='<h2>Culture Atlas</h2><p>Explore everyday life through the objects people wore, played with and kept close.</p><p>These 26 miniature rooms are imagined settings. They bring together related objects, sometimes from different places or nearby years. Each story gives its own location and dates. Select the marked objects to see what the sources actually tell us.</p><p>Drag to rotate a 3D room. Hold Shift while dragging to move it sideways or up and down. Scroll or pinch to zoom. Double-click to reset. With the room focused, use arrow keys to rotate, + and − to zoom, or Home to reset.</p><p>The archive takes a global view with a US emphasis. A single object can document a design without telling us how many people owned it.</p><p class="meta">Research through 25 December 2026. The latest period is still unfolding. Source links open online.</p>'
+ panel.innerHTML='<h2>Culture Atlas</h2><p>Explore everyday life through the objects people wore, played with and kept close.</p><p>These 26 miniature rooms are imagined settings. They bring together related objects, sometimes from different places or nearby years. Each story gives its own location and dates. Select the marked objects to see what the sources actually tell us.</p><p>Scroll anywhere on the bottom timeline: up to go back, down to move forward. You can also choose a date or use the arrows.</p><p>Drag to rotate a 3D room. Hold Shift while dragging to move it sideways or up and down. Scroll or pinch to zoom. Double-click to reset. With the room focused, use arrow keys to rotate, + and − to zoom, or Home to reset.</p><p>The archive takes a global view with a US emphasis. A single object can document a design without telling us how many people owned it.</p><p class="meta">Research through 25 December 2026. The latest period is still unfolding. Source links open online.</p>'
  linkRow('Browse the research','All periods and topics',()=>show(()=>search()))
  return 'About'
 }
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.ctrlKey||e.altKey||e.metaKey)return
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();travel(index+(e.key==='ArrowRight'?1:-1))}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();travel(destination+(e.key==='ArrowRight'?1:-1))}
  if(e.key==='/'){e.preventDefault();show(()=>search())}
 })
 renderRoom(index)

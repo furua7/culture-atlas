@@ -15,7 +15,7 @@ Serve this directory with a static web server such as `python -m http.server 800
 
 ## Timeline
 
-The 26 illustrated stops span the 1800s to the current 2025–now chapter: one stop per decade through the 1990s, then one every five years. The first visit opens in the 1920s. Select a date on the ruler, use the arrows, or jump with Explore eras. Share a room using its URL fragment (for example, #1890 or #1970). Search a year to open its period and browse its records. Earlier and cross-period material is available through the archive.
+The 26 illustrated stops span the 1800s to the current 2025–now chapter: one stop per decade through the 1990s, then one every five years. The first visit opens in the 1920s. Hover anywhere on the bottom timeline and scroll up to visit earlier rooms or down to visit later ones. Scrolling stops at either end. Over the 3D room, scrolling zooms instead. You can also select a date, use the arrows, or jump with Explore eras. The room and its text fade together unless reduced motion is enabled. Share a room using its URL fragment (for example, #1890 or #1970). Search a year to open its period and browse its records. Earlier and cross-period material is available through the archive.
 
 The 82 markers connect physical objects to evidence, comparisons and related searches. Each entry identifies the period and place it documents. Rooms are composite illustrations; nearby periods and international comparisons appear together. Try changing the shopping list in the 1940s, comparing smartphone access in the 2015–19 room, or opening From bootcut to baggy in Explore eras.
 
