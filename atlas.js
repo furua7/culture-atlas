@@ -56,13 +56,13 @@ let index=initialRoom()
 const dialog=$('drawer'),panel=$('panel')
 const stack=[]
 const sceneYears=rooms.map(r=>r.year)
-let display3D
+let viewer
 try {
-  display3D=createViewer($('stage'),createButton,icon,openItem)
+  viewer=createViewer($('stage'),createButton,icon,openItem)
 } catch (error) {
   console.info('Using the illustrated mode because WebGL is unavailable.',error)
 }
-function renderRoom(n){
+function renderRoom(n,direction=1){
  index=(n+rooms.length)%rooms.length
  const r=rooms[index]
  document.body.dataset.era=r.year
@@ -74,10 +74,18 @@ function renderRoom(n){
  $('place').textContent=r.place
  $('date').innerHTML=r.year<2000?r.year+'<small>s</small>':eraName(r.year)
  $('title').textContent=r.title
- $('intro').textContent=r.intro
+ // Each sentence moves independently while the layout reserves its final height.
+ const sentences=r.intro.split(/(?<=[.!?])\s+/)
+ $('intro').replaceChildren(...sentences.map((text,i)=>{
+  const line=document.createElement('span')
+  line.textContent=(i?' ':'')+text
+  return line
+ }))
  $('action').innerHTML=r.cta+icon('arrow-up-right')
- if(display3D) display3D(r)
+ const animate=motionEnabled()
+ if(viewer)viewer.display(r,direction,animate?900:0)
  else showStill(r)
+ if(animate)enterExhibit(direction)
  $('ruler').querySelectorAll('button').forEach((btn,i)=>{if(i===index)btn.setAttribute('aria-current','date');else btn.removeAttribute('aria-current')})
  centerTimeline()
  document.title=eraName(r.year)+' · '+r.title+' | Culture Atlas'
@@ -110,13 +118,13 @@ function showStill(r){
  label.className='callout'
  label.textContent=r.pins[0][0]
  label.onclick=()=>openItem(r.pins[0][3])
- if(index===1){label.style.top='87%';label.style.right='0'}
- if(index===2){label.style.top='13%';label.style.right='19%'}
+ if(r.asset==='gift'){label.style.top='87%';label.style.right='0'}
+ if(r.asset==='desk'){label.style.top='13%';label.style.right='19%'}
  frame.append(label)
  positionLine()
 }
 function positionLine(){
- if(display3D)return
+ if(viewer)return
  const frame=$('stage').firstElementChild
  if(!frame||!frame.querySelector(".primary"))return
  const from=frame.querySelector('.primary'),to=frame.querySelector('.callout'),line=frame.querySelector('.leader')
@@ -125,60 +133,92 @@ function positionLine(){
 }
 new ResizeObserver(positionLine).observe($('stage'))
 window.addEventListener('resize',positionLine)
-const exhibit=document.querySelector('main')
 const timelineBar=document.querySelector('footer')
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const motionEnabled=()=>!reducedMotion.matches&&typeof $('date').animate==='function'
 let destination=index
 let navigation='direct'
+let direction=1
 let changing=false
+let motions=[]
 
-function travel(i,source='direct'){
+function copyParts(){
+ return [$('place'),$('date'),$('title'),...$('intro').children,$('action'),$('moreStories')]
+}
+function stopMotions(){
+ for(const animation of motions)animation.cancel()
+ motions=[]
+}
+reducedMotion.addEventListener('change',()=>{
+ if(reducedMotion.matches){
+  stopMotions()
+  viewer?.settle()
+ }
+})
+
+// The edge of the moving clip stays fixed at the line's baseline. The next
+// line rises into view just after the previous one, without dimming the page.
+const resting={translate:'0 0%',clipPath:'inset(-12% -28% -12% -28%)'}
+function concealed(sign){
+ return {translate:'0 '+(sign*108)+'%',clipPath:sign>0?
+  'inset(0% -28% 100% -28%)':'inset(100% -28% 0% -28%)'}
+}
+function enterExhibit(sign){
+ copyParts().forEach((part,i)=>{
+  motions.push(part.animate([concealed(sign),resting],{
+   duration:part.id==='date'?530:405,delay:i*82,fill:'backwards',
+   easing:'cubic-bezier(.16,.78,.23,1)'
+  }))
+ })
+ if(!viewer){
+  motions.push($('stage').firstElementChild.animate([
+   {translate:(sign*110)+'% 0'},{translate:'0% 0'}
+  ],{duration:710,easing:'cubic-bezier(.16,.78,.23,1)'}))
+ }
+}
+async function leaveExhibit(sign){
+ // A new request may interrupt an entrance. Start each exit exactly where
+ // its element is now rather than snapping unfinished lines to their ends.
+ const parts=copyParts()
+ const starts=parts.map(part=>{
+  const css=getComputedStyle(part)
+  return {translate:css.translate==='none'?resting.translate:css.translate,
+          clipPath:css.clipPath==='none'?resting.clipPath:css.clipPath}
+ })
+ stopMotions()
+ const duration=220
+ parts.forEach((part,i)=>{
+  motions.push(part.animate([starts[i],concealed(-sign)],{
+   duration:duration-(parts.length-1)*10,delay:i*10,fill:'both',easing:'ease-in'
+  }))
+ })
+ if(viewer)viewer.leave(sign,duration)
+ else motions.push($('stage').firstElementChild.animate([
+  {translate:'0% 0'},{translate:(-sign*110)+'% 0'}
+ ],{duration,easing:'ease-in',fill:'both'}))
+ await Promise.allSettled(motions.map(animation=>animation.finished))
+ stopMotions()
+}
+
+async function travel(i,source='direct'){
  if(dialog.open)dialog.close()
- // Repeated input advances from the requested date, even mid-fade.
+ direction=i<destination?-1:1
  destination=(i+rooms.length)%rooms.length
  navigation=source
  if(changing)return
- if(destination!==index)changeRoom()
- else centerTimeline()
-}
-
-function swapRoom(){
- const top=timelineBar.getBoundingClientRect().top
- renderRoom(destination)
- if(navigation==='history')return
- const key='#'+rooms[index].year
- if(location.hash!==key)history.pushState(null,'',key)
- // On short screens keep the timeline under the pointer for the next notch.
- if(navigation==='wheel')window.scrollBy(0,timelineBar.getBoundingClientRect().top-top)
- else window.scrollTo(0,0)
-}
-
-async function changeRoom(){
+ if(destination===index){centerTimeline();return}
  changing=true
  try{
-  while(index!==destination){
-   if(reducedMotion.matches||!exhibit.animate){
-    swapRoom()
-    continue
-   }
-   // Fade the entire exhibit as one layer, leaving the ruler interactive.
-   // Coalesce rapid input before building the next set of meshes.
-   const out=exhibit.animate([{opacity:1},{opacity:0}],{
-    duration:155,easing:'ease-in',fill:'forwards'
-   })
-   try{
-    await out.finished
-    if(index!==destination)swapRoom()
-    // The viewer draws in requestAnimationFrame. Hold the old layer at zero
-    // until the new canvas and its projected markers have been drawn.
-    await new Promise(requestAnimationFrame)
-   }finally{
-    out.cancel()
-   }
-   if(!reducedMotion.matches){
-    await exhibit.animate([{opacity:0},{opacity:1}],{duration:235,easing:'ease-out'}).finished
-   }
-  }
+  // Coalesce scroll bursts during the exit, but never lock the timeline
+  // while the new text and room are arriving.
+  if(motionEnabled())await leaveExhibit(direction)
+  const top=timelineBar.getBoundingClientRect().top
+  renderRoom(destination,direction)
+  if(navigation==='history')return
+  const key='#'+rooms[index].year
+  if(location.hash!==key)history.pushState(null,'',key)
+  if(navigation==='wheel')window.scrollBy(0,timelineBar.getBoundingClientRect().top-top)
+  else window.scrollTo(0,0)
  }finally{
   changing=false
  }

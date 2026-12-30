@@ -38,6 +38,8 @@ h1,h2,h3,p{margin:0;font-weight:400}
 h1{font:normal min(12.7vw,19vh,240px)/1 'Times New Roman',serif;letter-spacing:-.065em;margin:.10em 0 .12em -.04em}
 h1 small{font-size:.72em}
 h2{font-size:clamp(28px,3.38vw,70px);line-height:1.09;letter-spacing:-.042em}
+#intro>span{display:block;text-wrap:pretty}
+#stage:has(.room),#stage:has(.textExhibit){overflow:clip;overflow-clip-margin:12px}
 #intro{font-size:clamp(18px,1.8vw,34px);line-height:1.26;max-width:13em;margin:.68em 0 1.48em;letter-spacing:-.014em}
 .cta{background:var(--red);border-radius:.3em;color:#fff8eb;gap:.62em;padding:.59em .86em;font:normal clamp(18px,1.73vw,32px)/1.15 var(--font);transition:transform .2s}
 .cta:hover,.choice:hover{transform:translateY(-2px);color:white;filter:brightness(.9)}
@@ -98,7 +100,14 @@ select{margin:12px 0 16px;max-width:100%}
 @keyframes arrive{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:no-preference){.enter,dialog[open]{animation:arrive .32s ease-out}}
 @media(min-width:761px) and (min-aspect-ratio:9/10) and (max-aspect-ratio:5/4){#stage{width:75%}#intro{max-width:12.5em}}
-@media(min-width:761px) and (min-aspect-ratio:17/10){#copy{transform:none}#intro{font-size:clamp(17px,3.5vh,28px)}.place{font-size:clamp(12px,2.5vh,20px)}h2{font-size:6vh}.cta{font-size:3.2vh}}
+@media(min-width:761px) and (min-aspect-ratio:5/3){
+  #copy{transform:none}
+  #copy #intro{font-size:clamp(16px,3.15vh,28px);margin:.52em 0 1em}
+  #copy .place{font-size:clamp(12px,2.15vh,20px)}
+  main #copy h2{font-size:clamp(26px,4.9vh,58px)}
+  #copy .cta{font-size:clamp(16px,2.9vh,28px)}
+  #copy #moreStories{margin-top:5px}
+}
 @media(min-width:761px) and (min-aspect-ratio:9/10){
 body:not([data-era="1920"]) #copy{transform:none}
 body:not([data-era="1920"]) #intro{max-width:15em}
@@ -136,6 +145,7 @@ footer{gap:8px;min-height:76px;padding:0 var(--pad) 10px}
 .viewer .pin[hidden]{display:none}
 .viewer .pin.left .hint{left:0}
 .viewer .pin.low .hint{bottom:auto;top:100%}
+.markers[hidden]{display:none}
 .markers{position:absolute;inset:0;pointer-events:none}
 .markers .pin{pointer-events:auto}
 .orbit{position:absolute;right:1%;bottom:2%;display:flex;align-items:center;gap:7px;font:15px Georgia,serif}

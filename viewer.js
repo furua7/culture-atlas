@@ -34,19 +34,58 @@ function createViewer(stage,createButton,icon,openItem) {
   let panX=0,panY=0;
   let model, yaw, tilt, zoom, width, height, frame=0, lastDistance=0;
   const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
-  function draw(){
+  // Offsets belong to the camera, not a transformed screenshot. The room
+  // turns in depth and every pin follows the same projection on every frame.
+  let flight=null, shift=0, turn=0;
+  function fly(x0,angle0,x1,angle1,duration,entering){
+    shift=x0;
+    turn=angle0;
+    flight={x0,angle0,x1,angle1,duration,entering,start:null};
+    markers.hidden=true;
+    update();
+  }
+  function settle(){
+    flight=null;
+    shift=turn=0;
+    markers.hidden=false;
+    update();
+  }
+  function advanceFlight(now){
+    const f=flight;
+    if(!f)return;
+    if(f.start===null)f.start=now;
+    const t=clamp((now-f.start)/f.duration,0,1);
+    // Slide in quickly, then let the last part of the turn settle into place.
+    const slide=f.entering?1-(1-t)**4:t*t;
+    const spin=f.entering?1-(1-t)**2.2:t*t;
+    shift=f.x0+(f.x1-f.x0)*slide;
+    turn=f.angle0+(f.angle1-f.angle0)*spin;
+    if(f.entering&&t>.68)markers.hidden=false;
+    if(t<1)update();
+    else {
+      shift=f.x1;
+      turn=f.angle1;
+      flight=null;
+    }
+  }
+  function leave(direction,duration){
+    fly(shift,turn,-direction*(1.2+zoom+Math.abs(panX)),turn-direction*.43,duration,false);
+  }
+  function draw(now){
     frame=0;
     if(!model||!height||!width)return;
+    advanceFlight(now);
+    const bearing=yaw+turn;
     const aspect=width/height;
     const half=Math.max(5.09,6.15/aspect)/zoom;
     Object.assign(camera,{left:-half*aspect,right:half*aspect,top:half,bottom:-half});
     const radius=18*Math.cos(tilt);
-    camera.position.set(radius*Math.sin(yaw),2.06+18*Math.sin(tilt),radius*Math.cos(yaw));
+    camera.position.set(radius*Math.sin(bearing),2.06+18*Math.sin(tilt),radius*Math.cos(bearing));
     camera.lookAt(0,2.06,0);
-    camera.translateX(panX*half*aspect);
+    camera.translateX((panX-shift)*half*aspect);
     camera.translateY(panY*half);
     camera.updateProjectionMatrix();
-    for(const [wall,visible] of [[model.wallLeft,Math.sin(yaw)>-.08],[model.wallBack,Math.cos(yaw)>-.08]]){
+    for(const [wall,visible] of [[model.wallLeft,Math.sin(bearing)>-.08],[model.wallBack,Math.cos(bearing)>-.08]]){
       if(wall.visible!==visible)renderer.shadowMap.needsUpdate=true;
       wall.visible=visible;
     }
@@ -86,23 +125,35 @@ function createViewer(stage,createButton,icon,openItem) {
   function size(){
     width=canvas.clientWidth;
     height=canvas.clientHeight;
-    renderer.setSize(width,height,false);
+    const pixelRatio=renderer.getPixelRatio();
+    if(canvas.width!==Math.floor(width*pixelRatio)||canvas.height!==Math.floor(height*pixelRatio)){
+      renderer.setSize(width,height,false);
+    }
     update();
   }
   new ResizeObserver(size).observe(root);
   function reset(){
+    settle();
     yaw=Math.PI*.232;
     tilt=.466;
     panX=panY=0;
     zoom=1;
     update();
   }
+  function takeControl(){
+    if(!flight?.entering)return;
+    // Preserve the current viewing angle when a drag interrupts the arrival.
+    yaw+=turn;
+    settle();
+  }
   function orbit(dx,dy){
+    takeControl();
     yaw-=dx;
     tilt=clamp(tilt+dy,.115,1.39);
     update();
   }
   function magnify(factor){
+    takeControl();
     zoom=clamp(zoom*factor,.68,2.22);
     update();
   }
@@ -118,6 +169,7 @@ function createViewer(stage,createButton,icon,openItem) {
   }
   canvas.onpointerdown=e=>{
     if(e.button!==0)return;
+    takeControl();
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pointers.size===2)lastDistance=distance();
@@ -161,7 +213,7 @@ function createViewer(stage,createButton,icon,openItem) {
     renderer.shadowMap.needsUpdate=true;
     update();
   });
-  return function display(room){
+  function display(room,direction,duration){
     if(model)scene.remove(model.room);
     if(!cache.has(room.year))cache.set(room.year,makeRoom(T,room.year,room));
     model=cache.get(room.year);
@@ -192,5 +244,7 @@ function createViewer(stage,createButton,icon,openItem) {
     }
     size();
     reset();
-  };
+    if(duration)fly(direction*2.04,direction*.78,0,0,duration,true);
+  }
+  return {display,leave,settle};
 }
