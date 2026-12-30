@@ -17,7 +17,7 @@ Serve this directory with a static web server such as `python -m http.server 800
 
 The 26 illustrated stops span the 1800s to the current 2025–now chapter: one stop per decade through the 1990s, then one every five years. The first visit opens in the 1920s. Hover anywhere on the bottom timeline and scroll up to visit earlier rooms or down to visit later ones. Scrolling stops at either end. Over the 3D room, scrolling zooms instead. You can also select a date, use the arrows, or jump with Explore eras. The location, date, title, individual sentences and actions slide in consecutively. The 3D camera tracks sideways and orbits into the isometric view, reversing direction when you go back. Reduced motion skips both effects. Share a room using its URL fragment (for example, #1890 or #1970). Search a year to open its period and browse its records. Earlier and cross-period material is available through the archive.
 
-The 82 markers connect physical objects to evidence, comparisons and related searches. Each entry identifies the period and place it documents. Rooms are composite illustrations; nearby periods and international comparisons appear together. Try changing the shopping list in the 1940s, comparing smartphone access in the 2015–19 room, or opening From bootcut to baggy in Explore eras.
+The 82 markers open object stories and interactive comparisons. Follow the Next links to explore a room in sequence. The narrative passages in `stories.js` build on the evidence cards, with sources and related records linked in each panel. Each entry identifies the period and place it documents. Rooms are composite illustrations; nearby periods and international comparisons appear together. Try changing the shopping list in the 1940s, comparing smartphone access in the 2015–19 room, or opening From bootcut to baggy in Explore eras.
 
 ## Research
 
@@ -28,6 +28,6 @@ Culture-Atlas.json contains the source register, evidence cards, topic index and
 
 ## How the rooms work
 
-The room models in `rooms.js` are built from solid meshes and procedural textures. The orthographic camera in `viewer.js` projects story markers from model coordinates and hides foreground walls when you turn a room around. Without WebGL, the original three rooms use illustrated fallbacks and the other periods present their objects as a linked reading list. Only the three most recently visited scenes are cached. Evicted geometries, materials and textures are disposed.
+The room models in `rooms.js` are built from solid meshes and procedural textures. The period-specific props, illustrations and materials in `details.js` are added before repeated shapes are batched into instances separately for the floor and each cutaway wall. The orthographic camera in `viewer.js` projects story markers from model coordinates and hides foreground walls when you turn a room around. Without WebGL, the original three rooms use illustrated fallbacks and the other periods present their objects as a linked reading list. Only the three most recently visited scenes are cached. Evicted geometries, materials and textures are disposed.
 
 Three.js r160 and Bootstrap Icons are used under the MIT license. Their notices are included in the vendored library and HTML, respectively.

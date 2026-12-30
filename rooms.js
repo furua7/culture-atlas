@@ -127,7 +127,7 @@ function makeRoom(THREE, period, exhibit) {
     box(parent,color,x,y,z+.051,w,h,.02);
   }
   function rug(parent,x,z,w,d,colors) {
-    box(parent,colors[0],x,.033,z,w,.055,d,.022);
+    box(parent,fabricPattern(surface,colors[0],colors[1],period),x,.033,z,w,.055,d,.022);
     for(const side of [-1,1]) {
       colors.slice(1).forEach((c,i)=>box(parent,c,x,.063,z+side*(d/2-.12-i*.115),w,.008,.065));
       for(let i=0;i<36;i++)box(parent,colors[1],x+w*(i/36-.48),.025,z+side*(d/2+.055),.035,.025,.14);
@@ -154,6 +154,12 @@ function makeRoom(THREE, period, exhibit) {
       box(parent,c,x+i*.134,y+h/2,z,.124,h,.39);
       box(parent,milk,x+i*.134,y+h*.73,z+.2,.096,.023,.01);
     }
+  }
+  function finishRoom(){
+    refineRoom({T,period,exhibit,room,wallLeft,wallBack,surface,shape,mesh,group,
+      box,cyl,ring,ball,rod,wire,lamp,framed,plant,random,pi,oak,dark,brass,ebony,milk,lit});
+    batchFurniture(T,room,wallLeft,wallBack);
+    return {room,wallLeft,wallBack,anchors};
   }
   if(exhibit?.paint)return gallery(exhibit);
   const modern=period===2000, cafe=period===1920;
@@ -196,7 +202,7 @@ function makeRoom(THREE, period, exhibit) {
   if (cafe) makeCafe();
   else if (modern) makeDesk();
   else makeGift();
-  return {room,wallLeft,wallBack,anchors};
+  return finishRoom();
 
   function makeCafe(){
     const velvet='#9c3523', tile='#276062';
@@ -299,7 +305,7 @@ function makeRoom(THREE, period, exhibit) {
   }
   function person(x,z,y,angle,coat,hat,standing=false){
     const p=group(room,x,y,z,angle);
-    const skin='#d99b6c', hair='#302122';
+    const skin=period===1950?(x>0?'#bb805d':'#e5ae79'):'#d99b6c', hair='#302122';
     for(const s of [-1,1]){
       rod(p,ebony,[s*.14,0,0],[s*.14,standing?-1.08:-.44,standing?0:.56],.118);
       if(standing)ball(p,ebony,s*.14,-1.07,.058,.127,.095,.206);
@@ -323,6 +329,20 @@ function makeRoom(THREE, period, exhibit) {
       rod(p,coat,elbow,hand,.092);
       ball(p,skin,...hand,.094);
       if(hat)ball(p,hair,side*.223,1.21,-.031,.1,.242,.189);
+    }
+    // A cuff, a parted hairline and a collar still read at dollhouse scale.
+    for(const k of [-1,1]){
+      ball(p,skin,k*.253,1.228,.006,.055,.077,.04);
+      rod(p,milk,[k*.177,.899,.147],[k*.036,.811,.224],.031);
+      if(!standing)ball(p,ebony,k*.14,-.938,.624,.139,.067,.183);
+    }
+    for(let j=0;j<3;j++)ball(p,brass,0,.351+j*.153,.245,.026);
+    if(!hat){
+      for(let j=0;j<5;j++)ball(p,hair,-.169+j*.076,1.47+.033*Math.sin(j),.133,.097,.082,.103);
+    }
+    if(period===1950&&hat){
+      cyl(p,coat,0,-.117,0,.493,.659,.332);
+      ring(p,milk,0,-.423,0,.49,.017);
     }
     if(hat){
       cyl(p,'#aa4026',0,1.48,0,.41,.05);
@@ -631,29 +651,11 @@ function makeRoom(THREE, period, exhibit) {
       c(X,F,x,h+.2,z,.09,.12);
     }
     function poster(P,x,y,z,w,h,palette=[C,'#e5ab52','#355f62']){
-      const art=surface('#f6e3c5',p=>{
-        p.fillStyle=palette[0];p.beginPath();p.arc(324,158,94,0,2*pi);p.fill();
-        for(let i=0;i<3;i++){
-          p.fillStyle=palette[(i+1)%3];p.beginPath();p.moveTo(-10,342+i*44);
-          p.quadraticCurveTo(i%2?433:76,54+i*120,540,288+i*34);
-          p.lineTo(530,520);p.lineTo(0,520);p.fill();
-        }
-      });
+      const art=surface('#f6e3c5',p=>artPrint(p,Y,palette,x<-.5?0:x>.5?2:1));
       framed(P,x,y,z,w,h,art,trim);
     }
     function windowBay(P,x,w,curtains=false){
-      const sky=surface(Y===1970?'#322e52':'#a9d6df',p=>{
-        for(let i=0;i<24;i++){
-          const v=random()*512,h=90+random()*242;
-          p.fillStyle=['#768d90','#819795','#aab8ac','#769d94'][i%4];
-          p.fillRect(v,512-h,66,h);p.fillStyle='#f3e0a7';
-          for(let j=0;j<3;j++)for(let k=0;k<h/42;k++)p.fillRect(v+8+j*18,526-h+k*38,8,19);
-        }
-        if(Y<1900)for(let i=0;i<56;i++){
-          p.fillStyle=['#688957','#77984d','#95ac69','#537850'][i%4];
-          p.beginPath();p.arc(random()*512,305+random()*237,24+random()*54,0,pi*2);p.fill();
-        }
-      },true);
+      const sky=surface('#adc9dd',p=>windowLandscape(p,Y,random),true);
       framed(P,x,2.85,-3.8,w,2.59,sky,trim);
       for(let i=0;i<=4;i++)b(P,trim,x+(i/4-.5)*w,2.85,-3.72,.066,2.65,.09);
       for(let j=0;j<3;j++)b(P,trim,x,1.55+j*1.3,-3.72,w+.1,.075,.1);
@@ -667,6 +669,13 @@ function makeRoom(THREE, period, exhibit) {
       c(q,col,0,2.66,0,.304,.97,.529).scale.z=.355;
       c(q,F,0,2.23,0,.348,.12,.34);
       for(const k of [-1,1])s(q,col,k*.48,2.96,0,.32,.29,.337);
+      // Piping, collar, fastenings and sleeve detail distinguish the forms.
+      for(const k of [-1,1]){
+        rod(q,A,[0,2.846,.383],[k*.416,3.133,.259],.045);
+        t(q,A,k*.506,2.829,0,.27,.021);
+      }
+      for(let j=0;j<4;j++)s(q,F,0,2.367+j*.124,.368,.032);
+      t(q,D,0,3.191,0,.183,.031);
       if(hoops){
         for(let j=0;j<7;j++)t(q,F,0,.34+j*.275,0,1.14-j*.116,.029);
         for(let j=0;j<10;j++){
@@ -674,7 +683,15 @@ function makeRoom(THREE, period, exhibit) {
         }
       }else{
         const r=Y===1800?.71:1.05;
-        c(q,col,0,1.23,0,r,1.97,.34);
+        const silk=surface(col,p=>{
+          for(let i=0;i<16;i++)for(let j=0;j<9;j++){
+            p.fillStyle=Y===1800?'#d0a775aa':'#fff3d969';
+            const u=i*32+8+(j%2)*12,v=j*55+23;
+            for(let k=0;k<4;k++)p.fillRect(u+4*Math.sin(k*pi/2),v+6*Math.cos(k*pi/2),3,6);
+          }
+          p.fillStyle='#e9c27f';p.fillRect(0,452,512,6);p.fillRect(0,468,512,3);
+        });
+        c(q,silk,0,1.23,0,r,1.97,.34);
         t(q,F,0,.35,0,r-.035,.039);
         for(let j=0;j<20;j++){
           const a=j*pi/10;rod(q,col,[r*Math.sin(a),.25,r*Math.cos(a)],[.33*Math.sin(a),2.21,.33*Math.cos(a)],.039);
@@ -799,7 +816,7 @@ function makeRoom(THREE, period, exhibit) {
         rod(q,D,[1.23,2.96,-.49],[1.23,2.96,.49],.068);
         wire(q,B,[[1.23,2.966,.12],[.3,2.37,.17],[-1.56,2.22,.13]],.015);
         const h=table(1.83,-2.91,3.48,1.12,1.21);page(h,.69,0,0,.9,.76,.21);books(h,-1.36,.02,-.12,6);
-        stool(-2.84,2.49,.37);plant(X,-3.1,.01,-2.7);
+        stool(-2.84,2.49,.37);
         mark([0,3.34,-3.69],[1.511,1.32,-.311]);break;
       }
       case 1820:{
@@ -928,13 +945,12 @@ function makeRoom(THREE, period, exhibit) {
         const q=table(-2.966,.379,4.566,1.02,.698,O,D,pi/2);
         page(q,-1.25,0,0,.897,.83,.121);
         for(let i=0;i<3;i++)b(q,C,.851,.086+i*.138,0,1.202,.141,.701,.064);
-        board(R,2.31,2.412,-3.756,2.11,1.21,'SMITH',C,A);
         const h=g(1.288,1.349);
         s(h,'#ac6736',0,.483,0,.486);
         for(let i=0;i<4;i++)t(h,B,0,.483,0,.485,.012,true).rotation.y=i*pi/4;
         for(const i of [-1,1])rod(X,D,[2.32+i*.343,0,-.5],[2.32+i*.343,3.481,-2.481],.061);
         for(let i=0;i<7;i++)rod(X,O,[1.981,.318+i*.463,-.681-i*.264],[2.664,.318+i*.463,-.681-i*.264],.044);
-        mark([0,3.21,-2.411],[-2.966,.792,1.627],[2.332,2.468,-3.594]);break;
+        mark([0,3.21,-2.411],[-2.966,.792,1.627],[-2.96,1.117,-.478]);break;
       }
       case 1900:{
         board(R,0,3.88,-3.758,4.307,.772,'TOYS  &  GAMES');
@@ -1068,9 +1084,7 @@ function makeRoom(THREE, period, exhibit) {
           for(const i of [-1,1])b(q,neon[j],i*.979,1.781,-.176,.113,3.556,1.563,.048);
           b(q,B,0,3.254,-.177,1.973,.651,1.564);
           board(q,0,3.226,.647,1.698,.43,['ORBIT','SCORE','RALLY'][j],ink,neon[j]);
-          screen(q,0,2.314,-.082,1.835,1.377,'#132641');
-          for(let i=0;i<15;i++)b(q,neon[j],(i%5-2)*.241,2.621-Math.floor(i/5)*.185,.127,.131,.071,.03);
-          b(q,neon[j],0,1.996,.129,.472,.051,.031);
+          screen(q,0,2.314,.187,1.835,1.377,'#132641');
           b(q,neon[j],0,1.711,.598,1.953,.194,1.088,.049);
           c(q,steel,-.497,1.956,.859,.032,.283);s(q,C,-.497,2.097,.859,.104);
           for(let i=0;i<3;i++)c(q,ink,.122+i*.258,1.858,.831,.093,.08);
@@ -1182,7 +1196,7 @@ function makeRoom(THREE, period, exhibit) {
           stool(-1.276+k*.921,2.655,-.16,C);cup(q,x,.018,-.714);
         }
         phone(q,.041,.064,.317,.25);
-        const h=g(2.468,-1.022,.415);
+        const h=g(2.787,-1.166,.415);
         b(h,'#246c67',0,1.739,0,1.939,3.433,.189,.071);
         b(h,A,0,2.023,.132,1.746,2.423,.097);
         for(let i=0;i<5;i++){
@@ -1192,7 +1206,7 @@ function makeRoom(THREE, period, exhibit) {
         for(const k of [-1,1])s(h,C,k*.399,2+k*.575,.234,.128,.13,.059);
         const f=table(2.437,2.377,1.599,1.42,1.217);phone(f,0,.069,0,-.288);
         plant(X,-2.887,.01,-2.537,1.978);plant(X,3.013,0,-3.094,1.411);pendant(-1.22,.054,3.713);
-        mark([-1.937,1.799,.805],[2.451,2.201,-.737],[2.434,1.329,2.327]);break;
+        mark([-1.937,1.799,.805],[2.77,2.201,-.881],[2.434,1.329,2.327]);break;
       }
       case 2020:{
         const h=chest(.059,-2.922,7.255,1.559,A);
@@ -1253,6 +1267,6 @@ function makeRoom(THREE, period, exhibit) {
         plant(X,-2.978,.01,-2.997,1.486);mark([.44,1.239,1.67],[2.972,2.652,-3.084],[-.47,2.677,-3.391],[3.091,1.843,.176]);break;
       }
     }
-    return {room,wallLeft,wallBack,anchors};
+    return finishRoom();
   }
 }

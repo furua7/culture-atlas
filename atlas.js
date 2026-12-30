@@ -12,10 +12,10 @@ const exhibitions = [
   [1800,'Washington, DC','The dessert table','A guest thought the macaroni was onions. What did the kitchen hide inside a warm pastry?','Lift the lid','873c38 f7e9d4 a1b3a1 802d37',[['Ice cream in pastry',216],['Macaroni pie',215],['A Kashmir shawl',212]]],
   [1810,'London, England','No pedals needed','A riding school on the Strand taught people to balance on two wheels. How did they start?','Try the hobbyhorse','355b46 ebeddb a4b4a1 345f51',[['The riding school',220],['The running machine',219]]],
   [1820,'European fashion','Loops and curls','Look in the dressing glass. How high could you pin your hair for an evening out?','See the hairstyle','803957 f7e5df daa9a8 7e4059',[['The Apollo knot',223],['A widening silhouette',222]]],
-  [1830,'Lowell, USA','Room and board','After a shift at the mill, how much of your pay went toward meals and a shared bed?','Check the ledger','954728 f4ead5 c9c6ac 8b4535',[['The weekly bill',229],['Mill housing',224],['A Boston newspaper',81]]],
+  [1830,'Lowell, USA','Room and board','Payday at the mill. Before you see a cent, the company takes its share for meals and a bed.','Check the ledger','954728 f4ead5 c9c6ac 8b4535',[['The weekly bill',229],['Mill housing',224],['A Boston newspaper',81]]],
   [1840,'Hartford, USA','Hold still','Step behind a portrait camera on Main Street. Who set up shop here after leaving teaching?','Meet the photographer','66513a f1e7d7 b49d84 494542',[['The studio',233],['A silvered image',230],['Dressing for a portrait',231]]],
   [1850,'Britain','Under the skirt','What gave a skirt its shape without all those heavy layers? Look inside the dressmaker’s shop.','Inspect the hoops','663e76 f1e5f2 cab3c8 813e88',[['A cage for a skirt',242],['A purple invention',241],['Ready-made shirts in the US',240]]],
-  [1860,'On tour','Games on the road','A cricket bat, a baseball and a football. Follow the teams and rules that traveled with them.','Follow the tour','21604c e8efda 99af99 285845',[['Cricket in England',251],['Baseball by rail',252],['Football rules',249]]],
+  [1860,'On tour','Games on the road','Thirteen cricketers sail from Australia to England. By October, they’ll have played 47 matches.','Follow the tour','21604c e8efda 99af99 285845',[['Cricket in England',251],['Baseball by rail',252],['Football rules',249]]],
   [1870,'United States','The print stall','A detective returns next week. Beside his story, a catalog offers a new way to shop.','Pick up a serial','a43724 f6e5ce e7b370 973d28',[['Detective fiction',253],['Mail order',256],['A paper-lace card',259]]],
   [1880,'New Jersey, USA','A voice in wax','A cylinder could hold a voice. Could the mechanism fit inside a doll?','Explore the cylinder','784729 f2e1cb b69b72 355961',[['Wax cylinders',265],['A talking doll',267],['A box camera',264]]],
   [1890,'Massachusetts, USA','Fetch the ball','The first basketball players had a problem after every basket. How would they get the ball back?','Look up at the rail','9f4029 f3e7cf bb9466 385372',[['The peach basket',269],['Printed rules',270],['The Smith College game',272]]],
@@ -24,14 +24,14 @@ const exhibitions = [
   [1930,'Connecticut, USA','Across the counter','Take a stool at the diner. The cook, grill and coffee urn are all in plain sight.','Look behind the grill','12685e e1f0e4 91bdb3 bd4133',[['A diner counter',346],['Who owned a radio?',319],['Radio drama',329]]],
   [1940,'United States','Two ways to pay','Peas, soup and prunes. In a wartime grocery store, cash alone wouldn’t cover this list.','Count the points','6f5320 f3ebcc d1c49c 597346',[['The ration book',334],['Victory gardens',35],['Rationing in Australia',333]]],
   [1950,'Sydney, Australia','TV on the pavement','For Sydney’s first broadcast, some of the best seats were outside the shop window.','Join the crowd','ac333e fbe5da 7bc6c4 ce3847',[['Opening night',355],['American TV ownership',347],['Color comes in stages',37]]],
-  [1960,'United States','On the air','A record on the turntable, a band on TV. Which performance reached millions of living rooms?','Tune in','aa391b fce9c6 e3ae57 c44529',[['A British band on TV',366],['The Detroit sound',363],['Reruns',373]]],
-  [1970,'Japan & the US','One more turn','In the glow of a coin arcade, a number on the screen gives the next player a target.','Chase the score','703989 eee2f5 41365c f4a531',[['High scores',383],['Early arcade controls',376],['From arcade to home',42],['Noodles in a cup',375]]],
+  [1960,'United States','On the air','It’s February 9, 1964. Pull up a chair. Four musicians are about to play for millions of Americans.','Tune in','aa391b fce9c6 e3ae57 c44529',[['A British band on TV',366],['The Detroit sound',363],['Reruns',373]]],
+  [1970,'Japan & the US','One more turn','The last player has left. A number on the arcade screen dares you to beat it.','Chase the score','703989 eee2f5 41365c f4a531',[['High scores',383],['Early arcade controls',376],['From arcade to home',42],['Noodles in a cup',375]]],
   [1990,'United States','The thrift rack','Worn denim and heavy boots meet a plaid shirt. Follow a look with roots in Seattle.','Check the flannel','85304b efe6da 7d9ba2 7d2e3a',[['Grunge',404],['Low-slung jeans',49],['Sneaker materials',51]]],
   [2005,'Home gaming','Clear the floor','There’s a reason the coffee table has been pushed aside. What if the controller followed your swing?','Pick up the remote','006889 e5f3f6 adcfdc 2186a1',[['Motion controls',437],['A pet with a password',499],['Perforated clogs',498]]],
   [2010,'New York City','Before the doors open','A line forms outside a bakery. What happens when a croissant meets a doughnut?','Peek in the case','a43f57 f9e7df ecb5aa 297668',[['The pastry line',448],['Teen smartphones',444],['Playing on a phone',59]]],
   [2015,'City life','A table for two','One phone points at lunch. Another leads its owner down the block in search of a game.','Take a closer look','156355 e4f0e8 82baa9 e36b52',[['Photo before food',456],['A game on the map',454],['Phone access',461]]],
   [2020,'Online kitchens','Inside the bar','Snap a chocolate bar in two. How did a pistachio filling from Dubai travel through a screen?','Break it open','735135 f5e9d3 b5caa5 885840',[['Dubai chocolate',468],['Baking at home',466],['Short videos',464],['A test in India',465]]],
-  [2025,'Global gaming','Pass the controller','A new console, a race car on a shelf and a streaming screen. What did people take home?','Check the launch','343ba4 eaeaff 9d9cdc 464aca',[['Console sales',471],['Toy racing teams',470],['Streaming in the US',73],['Adjustable baggy jeans',74]]]
+  [2025,'Global gaming','Pass the controller','The box is open. One new console, two seats on the sofa. Who gets the first turn?','Check the launch','343ba4 eaeaff 9d9cdc 464aca',[['Console sales',471],['Toy racing teams',470],['Streaming in the US',73],['Adjustable baggy jeans',74]]]
 ].map(([year,place,title,intro,cta,colors,stories])=>{
   const [accent,page,wall,paint]=colors.split(' ').map(c=>'#'+c)
   return {year,place,title,intro,cta,accent,page,wall,paint,
@@ -39,7 +39,7 @@ const exhibitions = [
 })
 
 const rooms=[...exhibitions,
- {year:1920,place:'Tokyo, Japan',title:'A seat for coffee',intro:'Step inside a Tokyo kissaten and open the shop ledger.',cta:'Open the ledger',asset:'cafe',alt:'A Tokyo coffee house with a barista pouring coffee, two patrons and an open ledger on a wooden counter.',
+ {year:1920,place:'Tokyo, Japan',title:'A seat for coffee',intro:'There’s a seat at the counter. Open the ledger to see how Tokyo’s coffee shops changed after the quake.',cta:'Open the ledger',asset:'cafe',alt:'A Tokyo coffee house with a barista pouring coffee, two patrons and an open ledger on a wooden counter.',
  pins:[['Shop ledger',74,58,'T315'],['The bob haircut',36,38,'T30'],['Coffee culture',91,30,'coffee']]},
  {year:1980,place:'Iowa, USA',title:'The gift box',intro:'How did a basketball shoe end up under an Iowa Christmas tree in 1985?',cta:'Unwrap the story',asset:'gift',alt:'An Iowa living room at Christmas with basketball shoes in an open box, a TV, VCR and boombox.',
  pins:[['Basketball shoes',60,77,'T397'],['Record a show',64,42,'T387'],['Music television',63,30,'T388'],['Sneakers in hip-hop',82,44,'T399']]},
@@ -390,19 +390,39 @@ function references(c){
 }
 function openItem(id){
  if(id==='jeans'){show(jeans);return}
- if(id==='coffee'){show(()=>search('','Food & drinks','coffee'));return}
+ if(id==='coffee'){show(coffeeStory);return}
  show(()=>story(id))
+}
+function coffeeStory(){
+ panel.innerHTML='<p class="meta">China, Ottoman markets, Tokyo & the US · 1600s–1990s</p><h2>Where do you take your coffee?</h2><p class="story-lead">Start with an empty cup. In the 1600s, growing demand for coffee equipment drew Chinese porcelain into Ottoman markets. Local workshops made their own cups in different shapes and sizes, too.</p><p>Now take a seat at the Tokyo counter. Here the cup comes with a place to sit. By 1928 the city counted 671 kissaten, or coffee shops. Imagine arranging to meet a friend: which door would you tell them to look for?</p><p>One last stop, at a shop fridge in the US. The Henry Ford preserves a bottled Frappuccino from about 1997. Suddenly you can take the drink home, leave it unopened and decide later where to have it.</p>'
+ references({sources:sourcesFor(['T147','T315','T415'])})
+ linkRow('Browse more coffee stories','Food & drinks',()=>show(()=>search('','Food & drinks','coffee')))
+ return 'Food & drinks'
+}
+function sourcesFor(ids){
+ return [...new Set(ids.flatMap(k=>entries.get(k).sources))]
+}
+// Stories that make a comparison also cite the other object in the scene.
+const comparisons={
+ T220:['T219'],T270:['T269','T271'],T264:['T233'],T272:['T271'],T215:['T216'],
+ T253:['T245'],T404:['T49'],T397:['T399'],T399:['T397'],T347:['T355'],
+ T37:['T355'],T319:['T329'],T444:['T461'],T74:['T49'],T212:['T222'],T30:['T315']
 }
 function story(id){
  const c=entries.get(id==='phone'?'T429':id)
  panel.innerHTML='<p class="meta">'+escapeText(c.place)+' · '+escapeText(c.period)+'</p><h2>'+escapeText(c.title)+'</h2>'
  const copy=t=>panel.insertAdjacentHTML('beforeend','<p>'+escapeText(t)+'</p>')
+ const paragraphs=objectStories[id]
+ if(paragraphs){
+  for(const paragraph of paragraphs)copy(paragraph)
+  panel.querySelector('h2 + p').classList.add('story-lead')
+ }
  if(id==='T315'){
-  copy('Kissaten are Japanese coffee shops. Turn the page of this imagined ledger to see how many Tokyo establishments the city put in that category.')
+  copy('Japan’s National Diet Library gives two city counts for kissaten, or coffee shops. Compare the pages:')
   choice(['After the 1923 quake','1928'],['<strong class="number">55</strong> shops in the city count just after the Great Kantō earthquake.','<strong class="number">671</strong> shops in the 1928 count.'],0)
   copy('The first count came just after a disaster, and cafés and restaurants sometimes overlapped in the records. The figures count establishments, not cups of coffee.')
  }else if(id==='T334'){
-  copy('Build a basket from a US wartime instructional film. Try swapping the peas for beans, or the prunes for apples. What happens to the blue stamp total?')
+  copy('Try trading peas for beans, or prunes for apples.')
   const basket=document.createElement('div')
   basket.className='basket'
   basket.innerHTML='<label>Vegetable<select><option value="8">Canned peas · 8</option><option value="3">String beans · 3</option></select></label><label>Soup<span>Chicken soup · 5</span></label><label>Fruit<select><option value="1">Dried prunes · 1</option><option value="0">Fresh apples · 0</option></select></label><output aria-live="polite"></output>'
@@ -423,15 +443,20 @@ function story(id){
   rows.forEach(([label,n])=>panel.insertAdjacentHTML('beforeend','<div class="metric">'+label+'<strong>'+n+'%</strong></div><div class="track"><div style="width:'+n+'%"></div></div>'))
   copy(id==='T461'?'That’s a 22 percentage point increase in access. It doesn’t tell us how much time teens spent on their phones.':'Streaming led by 0.6 percentage points. Other kinds of TV use account for the remainder.')
  }else if(c.id==='T429'){
-  copy('In 2000, Pew asked online US teens how they most often kept in touch with friends they weren’t with. Which would you pick?')
+  copy('In late 2000, Pew asked US internet users aged 12–17 how they usually reached friends when they were apart.')
   choice(['Call','Instant message'],['<strong class="number">71%</strong> named the telephone.','<strong class="number">19%</strong> named instant messaging.'],id==='phone'?0:1)
   copy('Using something and choosing it first were different: 74% of these teens used instant messaging.')
- }else{
+ }else if(!paragraphs){
   copy(c.claim)
-  if(id==='T397')copy('The shoes are preserved at The Henry Ford. The room and wrapping are imagined; the museum records a family purchase, not a pair worn on the court by Jordan.')
-  else if(!/^(Do not|Keep |Avoid |Show |Use |Separate |Compare |Treat |Check |Never |Not a |Don’t )/.test(c.limit))panel.insertAdjacentHTML('beforeend','<p class="meta">'+escapeText(c.limit)+'</p>')
+  if(!/^(Do not|Keep |Avoid |Show |Use |Separate |Compare |Treat |Check |Never |Not a |Don’t )/.test(c.limit))panel.insertAdjacentHTML('beforeend','<p class="meta">'+escapeText(c.limit)+'</p>')
  }
- references(c)
+ const room=rooms.find(r=>r.pins.some(p=>p[3]===id))
+ if(room){
+  const index=room.pins.findIndex(p=>p[3]===id)
+  const next=room.pins[index+1]
+  if(next)linkRow('Next: '+next[0],room.title+' · '+(index+2)+' of '+room.pins.length,()=>openItem(next[3]))
+ }
+ references({sources:sourcesFor([c.id,...(comparisons[c.id]||[])])})
  panel.insertAdjacentHTML('beforeend','<h3>Keep exploring</h3>')
  const year=homes.get(c.id)
  if(year&&sceneYears.includes(Number(year)))linkRow('Explore the '+eraName(Number(year)),rooms[sceneYears.indexOf(Number(year))].title,()=>travel(sceneYears.indexOf(Number(year))))
@@ -468,14 +493,23 @@ function denimShape(i){
  return '<figure><svg viewBox="-48 0 96 185" aria-hidden="true">'+leg+'<g transform="scale(-1 1)">'+leg+'</g><circle cx="0" cy="'+(top+4)+'" r="2.2" fill="#e1b782"/></svg><figcaption>'+eraName(2000+i*5)+'<br>'+name+'</figcaption></figure>'
 }
 function jeans(){
- panel.innerHTML='<h2>From bootcut to baggy</h2><p>Follow the hem and the waistband. Which changed first?</p>'
+ panel.innerHTML='<h2>From bootcut to baggy</h2><p>Lay two pairs of jeans side by side. Start at the knee and follow each seam down to the shoe. Now look at the waistband. Did the two move together?</p>'
  const ids=['T431','T435','T478','T451','T68','T74']
+ const notes=[
+  'On a low-rise flare, the eye travels from a waistband down on the hips to a hem spreading out over the shoe. Over the next few years, watch what happens below the knee.',
+  'The change could happen one wardrobe at a time. A pair that needed room for a boot might hang beside a pair that tucked neatly inside it.',
+  'Imagine asking for skinny jeans and leaving with a bootcut hem. The labels overlap because a close fit through the thigh still leaves a designer choices at the ankle.',
+  'Here the ankle stays narrow while the waistband climbs. Looking at the hem alone, you’d miss half the story.',
+  'For the first nine months of 2023, the US women’s market gives us a different clue: purchases. That growing share belongs to three cuts together, not to baggy jeans alone.',
+  'Look at the back of the pair in the miniature. The adjustment that used to mean reaching for another pair can now be made at the waist.'
+ ]
  const group=document.createElement('div'),detail=document.createElement('div')
  group.className='pair';detail.setAttribute('aria-live','polite')
  function pick(i){
   Array.from(group.children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
   const c=entries.get(ids[i])
   detail.innerHTML='<div class="denim">'+denimShape(i===0?0:i-1)+denimShape(i===0?1:i)+'</div><p class="meta">Illustrative cuts, not a ranking of the most popular styles.</p><h3>'+escapeText(c.title)+'</h3><p>'+escapeText(c.claim)+'</p>'
+  detail.insertAdjacentHTML('beforeend','<p>'+escapeText(notes[i])+'</p>')
   linkRow('Read the evidence',c.place,()=>openItem(c.id),detail)
   linkRow('Visit '+eraName(2000+i*5),rooms[sceneYears.indexOf(2000+i*5)].title,()=>travel(sceneYears.indexOf(2000+i*5)),detail)
   if(i===4)linkRow('What sold at Levi’s?','US and Canada vs China',()=>openItem('T72'),detail)

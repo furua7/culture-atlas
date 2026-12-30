@@ -225,6 +225,7 @@ function createViewer(stage,createButton,icon,openItem) {
       const resources=new Set();
       cache.get(key).room.traverse(part=>{
         if(!part.isMesh)return;
+        if(part.isInstancedMesh)part.dispose();
         resources.add(part.geometry);
         resources.add(part.material);
         if(part.material.map)resources.add(part.material.map);

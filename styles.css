@@ -218,3 +218,8 @@ footer{gap:8px;min-height:76px;padding:0 var(--pad) 10px}
 .track div{height:100%;background:var(--red)}
 #moreStories .icon{margin-left:5px;font-size:.72em;vertical-align:middle}
 #moreStories{display:flex;align-items:center}
+
+#panel .story-lead{font-size:clamp(21px,2vw,24px);line-height:1.4;text-wrap:pretty}
+#panel p:not(.meta){text-wrap:pretty}
+#panel p + .row, #panel .track + .row{margin-top:26px}
+#panel .row:hover small{opacity:1}
