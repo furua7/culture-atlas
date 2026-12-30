@@ -61,6 +61,7 @@ window.startEraGame=function({viewer,atlas,entries,sources,exit,inspector}){
   <dialog id="eg-info" aria-label="How to play"><button id="eg-dismiss">Close ×</button><h2>How to play</h2>
    <p>Look around the room. Try dating the newest object, then check it against the clothes, furniture and things left in use.</p>
    <p>Drag to turn, scroll to zoom or hold Shift and drag to pan. On a phone, pinch or move two fingers together. With the scene focused, use arrows to orbit, Shift + arrows to pan, +/− to zoom and Home to reset.</p>
+   <p>Tap or click a word in the explanations to see its meaning.</p>
    <p>Choose a year between 1800 and 2025. These are imagined settings, not dated photographs. Every year in the accepted window earns all 1,000 points. Outside it, points fall with distance from the nearest edge.</p>
    <p>After answering, turn on the numbered clues and compare them with the evidence. Play as many rounds as you like, without a timer.</p>
   </dialog>`
@@ -88,7 +89,7 @@ window.startEraGame=function({viewer,atlas,entries,sources,exit,inspector}){
   el('round').textContent='Practice  /  Round '+round
   el('location').textContent=q.location
   input.value=1912;sync(input.value)
-  viewer.display({year:q.targetYear,puzzle:q,title:'Mystery environment',pins:[]},1,0)
+  viewer.display({year:q.targetYear,puzzle:q,title:'Mystery environment',pins:[]},1,inspect||matchMedia('(prefers-reduced-motion: reduce)').matches?0:470)
   document.title='EraGuessr · Culture Atlas'
   if(inspect)reveal(null)
   else el('heading').focus({preventScroll:true})

@@ -213,9 +213,9 @@ function buildEraScene(K,q){
  if(!outdoor){
   const n=style==='d'?2:1
   for(let i=0;i<n;i++){
-   const x=(i-(n-1)/2)*4.82,z=-.697
+   const x=(i-(n-1)/2)*4.82,z=q.kind==='Salon'||q.kind==='Fashion'?-1.72:-.697
    c(X,B,x,4.131,z,.018,.818)
-   if(Y<1900){for(let j=0;j<4;j++)line(X,F,[0,3.772,z],[.365*Math.sin(j*pi/2),3.778,z+.365*Math.cos(j*pi/2)]);t(X,F,x,3.778,z,.37,.032);for(let j=0;j<4;j++){const u=x+.365*Math.sin(j*pi/2),v=z+.365*Math.cos(j*pi/2);c(X,A,u,3.859,v,.041,.235);s(X,lit,u,4.03,v,.046,.094,.046)}}
+   if(Y<1900){for(let j=0;j<4;j++)line(X,F,[x,3.772,z],[x+.365*Math.sin(j*pi/2),3.778,z+.365*Math.cos(j*pi/2)]);t(X,F,x,3.778,z,.37,.032);for(let j=0;j<4;j++){const u=x+.365*Math.sin(j*pi/2),v=z+.365*Math.cos(j*pi/2);c(X,A,u,3.859,v,.041,.235);s(X,lit,u,4.03,v,.046,.094,.046)}}
    else{c(X,C,x,3.797,z,.451,.306,.121);s(X,lit,x,3.633,z,.216,.136,.216)}
   }
  }
@@ -250,40 +250,16 @@ function buildEraScene(K,q){
   }
   const signs=[-1,1], inSet=str=>str.split(' ').includes(id)
 
-  // Lathed garments: ring radii, different front/back volume and waist seams.
+  // The archive and the game use the same tailoring, not the same scenes.
   if(inSet('column flare puff balloon slope hoop half bustle shelf sbend hobble drop bias utility full circle mini glitter')){
-   const waist=inSet('column flare')?2.366:inSet('drop')?1.594:2.014
-   const hem=inSet('mini')?1.376:inSet('utility circle drop')?.975:inSet('full')?.599:.277
-   const radius=({column:.477,flare:.713,puff:.717,balloon:.912,slope:.94,hoop:1.046,half:.96,bustle:.849,shelf:.781,sbend:.755,hobble:.369,drop:.52,bias:.747,utility:.592,full:1.032,circle:1.034,mini:.609,glitter:.944})[id]
-   const m=id==='column'?A:id==='glitter'?U:inSet('slope puff bias')?V:C
-   const rear=inSet('half bustle shelf sbend'),cage=inSet('hoop half')
-   c(P,D,0,.056,0,.413,.112);c(P,F,0,1.565,0,.042,3.12);s(P,F,0,3.236,0,.087)
-   const profile=[]
-   for(let j=0;j<=10;j++){
-    const u=j/10, r=.302+(radius-.302)*(id==='bias'?u**2.86:id==='hobble'?Math.sin(u*pi)*1.18+u:id==='balloon'||id==='hoop'?Math.sin(u*1.51):u**.798)
-    const y=waist+(hem-waist)*u,z=rear?-Math.sin(u*2)*.308:0
-    profile.push([r,y,z])
-    if(j&&(!cage||j%2===0)){
-     const [r0,y0,z0]=profile[j-1]
-     if(!cage)c(P,m,0,(y+y0)/2,(z+z0)/2,r,y0-y+.009,r0).scale.z=.81
-     if(cage||j===10||j===9||inSet('bustle shelf')&&j%2===0)t(P,cage?F:U,0,y,z,r,.021).scale.y=.816
-    }
-   }
-   for(let k=0;k<16;k++){
-    const a=k*pi/8,points=profile.filter((v,j)=>j%2===0).map(([r,y,z])=>[r*Math.sin(a),y,z+.81*r*Math.cos(a)])
-    if(cage||k%2===0)wire(P,cage?A:id==='glitter'?lit:m,points,cage?.015:.011)
-   }
-   if(rear)for(let j=0;j<4;j++)s(P,m,0,waist-.171-j*.184,-.494-(id==='shelf'?.237:.077),.512,.206,.334)
-   c(P,m,0,(waist+2.872)/2,0,.313,2.876-waist,.471).scale.z=.74
-   s(P,m,0,2.846,0,.54,.215,.312);c(P,A,0,3.029,0,.166,.131)
-   for(const k of signs){
-    const p=id==='balloon'?.437:id==='puff'?.319:inSet('slope column flare')?.207:.139
-    s(P,m,k*.492,2.743,0,p,p+.085,p)
-    if(!inSet('drop mini circle glitter bias column flare'))c(P,m,k*.551,2.444,0,.105,.701,.16).rotation.z=k*.107
-   }
-   c(P,U,0,waist,.002,.334,.102,.346).scale.z=.8
-   for(let j=0;j<4;j++)s(P,F,0,2.811-j*.104,.337-j*.017,.028)
-   if(id==='column'){b(P,C,-.394,2.383,.248,.215,1.287,.097,.04);for(let j=0;j<4;j++)b(P,U,-.394,1.826+j*.074,.301,.213,.021,.015)}
+   const tone=id==='column'?A:id==='glitter'?U:inSet('slope puff bias')?V:C
+   // Reserve space behind a train or a cage instead of letting it pass
+   // through the wall. The review anchor follows the relocated stand.
+   const clearance=inSet('shelf bustle half')?.81:inSet('hoop sbend full circle balloon slope')?.57:.27
+   if(+pos===1||+pos===2)base.position.z+=clearance
+   if(+pos===3||+pos===6)base.position.x+=clearance
+   if(index<3)anchors[index]=base.localToWorld(new T.Vector3(0,1.75,0)).toArray()
+   K.garment(P,id,tone,id==='glitter'?V:U)
    return
   }
   if(inSet('wash wide skinny baggy bells denim low cinch jean plaid shirt suit jacket wrap charm')){

@@ -259,10 +259,11 @@ function createViewer(stage,createButton,icon,openItem) {
     }
     size();
     reset();
-    if(duration)fly(direction*2.04,direction*.78,0,0,duration,true);
+    if(duration)fly(direction*(puzzle?.19:2.04),direction*(puzzle?.29:.78),0,0,duration,true);
   }
   function clues(names=[],select){
     if(!puzzle)return;
+    if(names.length&&flight)settle();
     review=names.length>0;
     markers.replaceChildren();
     names.forEach((name,i)=>{

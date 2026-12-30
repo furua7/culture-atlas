@@ -117,6 +117,151 @@ function makeRoom(THREE, period, exhibit) {
     const path = new T.CatmullRomCurve3(coords.map(pt=>new T.Vector3(...pt)));
     mesh(parent,new T.TubeGeometry(path,Math.max(18,coords.length*3),r,7,false),color,0,0,0);
   }
+  // A profile row is [height, half-width, half-depth, rear offset, gathers].
+  // Keep the three axes independent, including when viewed in profile.
+  function garment(parent,id,cloth,accent,shawl=false){
+    const P=group(parent), is=keys=>keys.split(' ').includes(id);
+    const high=is('column flare'),cage=is('hoop half'),hip=id==='drop';
+    const waist=high?2.43:hip?1.59:id==='puff'?2.18:2.01;
+    const hem=id==='mini'?1.34:is('utility circle drop')?.92:id==='full'?.58:.27;
+    const waistX=high?.283:hip?.336:id==='mini'?.306:.232;
+    const waistZ=high?.201:hip?.207:.176;
+    const rim=({column:.449,flare:.692,puff:.757,balloon:.96,slope:.947,hoop:1.07,half:.934,bustle:.806,shelf:.736,sbend:.741,hobble:.286,drop:.445,bias:.686,utility:.502,full:1.064,circle:1.114,mini:.446,glitter:.941})[id];
+    const pleats=is('column flare')?16:is('drop utility')?10:18;
+    const stand='#af743a',linen='#ffefd4',edge=accent;
+    cyl(P,dark,0,.055,0,.394,.104,.365);cyl(P,stand,0,.122,0,.256,.043,.205);
+    cyl(P,brass,0,1.61,0,.039,2.994);cyl(P,oak,0,2.976,0,.127,.273,.111);
+    cyl(P,brass,0,3.116,0,.135,.043,.092);ball(P,brass,0,3.19,0,.063,.075,.063);
+    function point(row,a,lift=0){
+      const [y,x,d,z=0,gather=0]=row;
+      const fold=1+gather*(Math.cos(pleats*a)+.21*Math.cos(2*pleats*a));
+      return [(x*fold+lift)*Math.sin(a),y,z+(d*fold+lift)*Math.cos(a)];
+    }
+    // Indexed closed seam with smooth normals. Build upward, including the
+    // inside lip at the hem and the shoulder slope up to the neck.
+    function fabric(rows,color,lift=0){
+      const N=96,v=[],ix=[];
+      rows.forEach((row,j)=>{
+        for(let i=0;i<N;i++){
+          v.push(...point(row,i*2*pi/N,lift));
+          if(!j)continue;
+          const a=(j-1)*N+i,b=(j-1)*N+(i+1)%N;
+          ix.push(a,b,a+N,b,b+N,a+N);
+        }
+      });
+      const geometry=new T.BufferGeometry();
+      geometry.setAttribute('position',new T.Float32BufferAttribute(v,3));
+      geometry.setIndex(ix);geometry.computeVertexNormals();
+      mesh(P,geometry,color,0,0,0);
+    }
+    const bodice=[[waist,waistX,waistZ]];
+    if(hip)bodice.push([1.79,.329,.213],[2.04,.307,.196]);
+    if(!high)bodice.push([2.32,id==='mini'?.324:hip?.313:.274,.202]);
+    const lean=id==='sbend'?.104:0;
+    bodice.push([2.49,.317,.235,lean*.7],[2.59,.351,.249,lean],[2.70,.357,.214,lean*.8],
+      [2.786,id==='utility'?.432:.39,.177,lean*.4],[2.834,.352,.16],[2.906,.184,.135],[2.919,.112,.116]);
+    fabric(bodice,cloth);
+    const neck=is('column flare puff bias glitter circle full')?2:1;
+    fabric(bodice.slice(-neck-1),is('column flare')?edge:linen,.006);
+    function skirtAt(u){
+      const y=waist-(waist-hem)*u;
+      let f=u**.78,z=0,ratio=.81;
+      if(high)f=.38*(1-Math.exp(-u*6))+.62*u;
+      if(is('hoop half balloon'))f=Math.sin(1.45*u**.84);
+      if(is('full circle'))f=Math.sin(1.22*u**.85)/Math.sin(1.22);
+      if(is('utility bias glitter hobble sbend mini')){
+        const hip=(id==='mini'?.035:.13)*Math.sin(Math.min(1,u*3.3)*pi/2)*Math.pow(1-u,1.35);
+        f=u**(id==='glitter'?1.7:is('bias sbend')?3.32:1.12);
+        if(id==='hobble')f=1-Math.pow(1-u,3);
+        let x=waistX+(rim-waistX)*f+hip;
+        if(id==='sbend')z=-.224*Math.sin(u*1.8);
+        return [y,x,waistZ+(x-waistX)*.74,z,.012+.038*u];
+      }
+      if(id==='half')z=-.347*Math.sin(u*1.65);
+      if(is('bustle shelf')){
+        const shelf=id==='shelf';
+        const volume=(1-Math.exp(-Math.max(0,u-.026)*(shelf?24:7)))*(shelf?.452:.349)*(1-.55*u);
+        const x=waistX+(rim-waistX)*u**.86;
+        return [y,x,waistZ+.44*u+volume,-volume,.021+.025*u];
+      }
+      const x=waistX+(rim-waistX)*f;
+      return [y,x,waistZ+(rim*ratio-waistZ)*f,z,cage?0:(id==='column'?.032:.053)*(.38+.62*u)];
+    }
+    const rows=Array.from({length:33},(_,i)=>skirtAt(i/32));
+    if(cage){
+      for(let j=1;j<=8;j++){
+        const [y,x,d,z]=skirtAt(j/8);
+        ring(P,brass,0,y,z,x,.018).scale.y=d/x;
+      }
+      for(let j=0;j<12;j++)wire(P,linen,rows.filter((_,k)=>k%4===0).map(row=>point(row,j*pi/6)),.014);
+    }else{
+      fabric([[hem,.035,.035,rows[32][3]],...rows.slice().reverse()],cloth);
+      const band=(u,h,tone)=>fabric([skirtAt(u),skirtAt(u-h)],tone,.008);
+      band(.984,id==='circle'?.092:.018,edge);
+      if(!is('mini utility bias'))band(.94,.009,id==='column'?edge:linen);
+      if(is('bustle shelf')){
+        for(let j=0;j<4;j++){
+          const u=.23+j*.135;
+          const trim=[];
+          for(let n=0;n<=28;n++){
+            const v=n/28;
+            trim.push(point(skirtAt(u+.087*Math.sin(pi*v)),pi*(.47+v*1.06),.012));
+          }
+          wire(P,j%2?cloth:edge,trim,.022);
+        }
+      }
+      if(id==='glitter')for(let i=0;i<72;i++)ball(P,i%3?brass:lit,...point(skirtAt(.16+(i%9)*.089),i*2.4,.005),.015);
+    }
+    fabric([[waist-.055,...skirtAt(.055/(waist-hem)).slice(1)],[waist,waistX,waistZ],[waist+.039,waistX+.009,waistZ+.005]],edge,.01);
+    for(const k of [-1,1]){
+      const big=id==='balloon',mid=id==='puff',short=high||is('full circle drop mini');
+      const width=big?.329:mid?.231:short?.132:id==='slope'?.142:.114;
+      const sleeve=group(P,k*(big?.583:mid?.51:.399),id==='slope'?2.59:2.663,0);
+      sleeve.rotation.z=k*(big?.23:.135);
+      if(!is('bias glitter')){
+        const h=big?.328:mid?.245:short?.147:.183;
+        ball(sleeve,cloth,0,0,0,width,h,width*.96);
+        if(!short){
+          const len=big?.493:.617;
+          cyl(sleeve,cloth,0,-h*.61-len/2,0,.082,len,big?.174:mid?.14:.108).scale.z*=.92;
+          cyl(sleeve,linen,0,-h*.61-len,0,.09,.052,.096);
+        }else ring(sleeve,edge,0,-h*.66,0,width*.76,.013);
+      }
+    }
+    if(id==='drop'){
+      // Alternating strands fringe the dropped hem; the tie sits at the hip.
+      for(let i=0;i<40;i++){
+        const [x,y,z]=point(skirtAt(.98),i*pi/20,.002);
+        rod(P,i%4===0?edge:cloth,[x,y,z],[x*1.035,hem-(i%2?.12:.085),z*1.035],.012);
+      }
+      ball(P,edge,.263,waist,.157,.088,.079,.047);
+      for(const k of [-1,1])rod(P,edge,[.263,waist,.157],[.268+k*.058,waist-.289,.21],.026);
+    }
+    if(id==='utility'){
+      for(const k of [-1,1]){
+        wire(P,linen,[[k*.23,2.84,.14],[k*.16,2.66,.218],[0,2.45,.234]],.022);
+        const flap=box(P,cloth,k*.226,1.683,.193,.172,.092,.041,.015);
+        flap.rotation.y=k*.538;
+        ball(P,brass,k*.227,1.683,.222,.016);
+      }
+    }
+    if(high){
+      // Tie at the back, with the ends following the drape rather than
+      // a rigid scarf cutting through the front of the skirt.
+      for(const k of [-1,1]){
+        ball(P,edge,k*.083,waist,-.223,.11,.052,.041).rotation.z=k*.28;
+        wire(P,edge,rows.slice(0,k>0?12:15).map((row,i)=>point(row,pi+k*(.05+i*.026),.015)),.022);
+      }
+    }else if(!is('bias glitter drop mini'))for(const row of bodice.slice(1,-3))ball(P,brass,0,row[0],row[2]+(row[3]||0)+.009,.021);
+    if(shawl){
+      for(const k of [-1,1]){
+        const path=[[k*.35,2.79,-.105],[k*.39,2.71,.122],[k*.321,2.51,.21],[k*.348,2.06,.23],[k*.397,1.44,.203]];
+        for(let i=-3;i<=3;i++)wire(P,Math.abs(i)===2?brass:edge,path.map(([x,y,z])=>[x+i*.026,y,z-i*k*.015]),.019);
+        for(let i=-3;i<=3;i++)rod(P,brass,[k*.397+i*.026,1.44,.203-i*k*.015],[k*.397+i*.028,1.32,.21-i*k*.015],.009);
+      }
+    }
+    return P;
+  }
   function lamp(parent,x,y,z,power,tint=0xffc474) {
     const l=new T.PointLight(tint,power,5,1.7);
     l.position.set(x,y,z);
@@ -162,7 +307,7 @@ function makeRoom(THREE, period, exhibit) {
     return {room,wallLeft,wallBack,anchors};
   }
   // The puzzle builder shares primitives, not any existing exhibition.
-  if(exhibit?.puzzle)return buildEraScene({T,room,wallLeft,wallBack,surface,shape,mesh,
+  if(exhibit?.puzzle)return buildEraScene({T,garment,room,wallLeft,wallBack,surface,shape,mesh,
     group,box,cyl,ring,ball,rod,wire,lamp,framed,rug,plant,books,pi,oak,dark,brass,ebony,milk,lit},exhibit.puzzle);
   if(exhibit?.paint)return gallery(exhibit);
   const modern=period===2000, cafe=period===1920;
@@ -667,40 +812,8 @@ function makeRoom(THREE, period, exhibit) {
         c(P,C,x+k*(w*.5-i*.113),2.8,-3.55+i%2*.08,.11,2.92,.093);
     }
     function dress(x,z,col,hoops=false,a=.45){
-      const q=g(x,z,a);
-      c(q,D,0,.08,0,.48,.13,.42);c(q,D,0,1.68,0,.063,3.2);s(q,F,0,3.45,0,.094);
-      c(q,col,0,2.66,0,.304,.97,.529).scale.z=.355;
-      c(q,F,0,2.23,0,.348,.12,.34);
-      for(const k of [-1,1])s(q,col,k*.48,2.96,0,.32,.29,.337);
-      // Piping, collar, fastenings and sleeve detail distinguish the forms.
-      for(const k of [-1,1]){
-        rod(q,A,[0,2.846,.383],[k*.416,3.133,.259],.045);
-        t(q,A,k*.506,2.829,0,.27,.021);
-      }
-      for(let j=0;j<4;j++)s(q,F,0,2.367+j*.124,.368,.032);
-      t(q,D,0,3.191,0,.183,.031);
-      if(hoops){
-        for(let j=0;j<7;j++)t(q,F,0,.34+j*.275,0,1.14-j*.116,.029);
-        for(let j=0;j<10;j++){
-          const a=pi*j/5;rod(q,A,[1.14*Math.sin(a),.34,1.14*Math.cos(a)],[.35*Math.sin(a),2.23,.35*Math.cos(a)],.028);
-        }
-      }else{
-        const r=Y===1800?.71:1.05;
-        const silk=surface(col,p=>{
-          for(let i=0;i<16;i++)for(let j=0;j<9;j++){
-            p.fillStyle=Y===1800?'#d0a775aa':'#fff3d969';
-            const u=i*32+8+(j%2)*12,v=j*55+23;
-            for(let k=0;k<4;k++)p.fillRect(u+4*Math.sin(k*pi/2),v+6*Math.cos(k*pi/2),3,6);
-          }
-          p.fillStyle='#e9c27f';p.fillRect(0,452,512,6);p.fillRect(0,468,512,3);
-        });
-        c(q,silk,0,1.23,0,r,1.97,.34);
-        t(q,F,0,.35,0,r-.035,.039);
-        for(let j=0;j<20;j++){
-          const a=j*pi/10;rod(q,col,[r*Math.sin(a),.25,r*Math.cos(a)],[.33*Math.sin(a),2.21,.33*Math.cos(a)],.039);
-        }
-      }
-      return q;
+      const id=hoops?'hoop':Y===1800?'column':Y===1820?'puff':'slope';
+      return garment(g(x,z,a),id,col,Y===1800?C:F,Y===1800);
     }
     function screen(P,x,y,z,w,h,col,frame=ink,label=''){
       b(P,frame,x,y,z,w,h,.32,.1);
@@ -798,8 +911,7 @@ function makeRoom(THREE, period, exhibit) {
         s(q,A,-.524,.65,0,.344,.27,.344);s(q,'#9b302c',-.52,.91,0,.082);
         c(q,C,.687,.124,0,.5,.212,.57);
         for(let i=0;i<24;i++)s(q,'#f3cb64',.67+.42*Math.sin(i*1.31)*Math.sqrt(i/24),.239,.44*Math.cos(i*1.31)*Math.sqrt(i/24),.104,.055,.083);
-        const m=dress(2.74,-2.41,A);b(m,C,0,2.91,.277,1.18,.322,.263,.104);
-        b(m,C,.5,2.139,.39,.27,1.658,.15,.045).rotation.z=.068;
+        dress(2.74,-2.41,A);
         const h=chest(-1.48,-3,3.28);flowers(h,-.93,0);jars(h,.11,.02,0,3);
         poster(R,-1.36,3.239,-3.79,2.57,1.68);mark([-.22,2.32,.38],[.98,1.8,.54],[2.86,2.84,-2.13]);break;
       }

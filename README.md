@@ -10,6 +10,12 @@ Serve this directory with a static web server such as `python -m http.server 800
 
 Choose **Play → EraGuessr** to date one of 105 original 3D scenes, from 1800 to 2025. Practice is unlimited. Every year within the accepted range earns full points. After guessing, turn on numbered clues, review sources, or explore the corresponding Atlas era. See the [game and scene authoring guide](./ERAGUESSR.md) for scoring, inspection, research limits and future daily mode.
 
+## Reading and definitions
+
+Hover over a word in the prose, then click it. On touchscreens, tap the word. For keyboard access, Tab to a paragraph, use Left and Right to move between words and press Enter. Escape or the close button dismisses just the definition. Titles, navigation, links, search terms and input controls are excluded.
+
+[dictionary.js](./dictionary.js) contains the reader and a glossary of terms used in the exhibits. The first word outside the glossary loads [a site-specific English lexicon](./atlas-words.js) with 4,750 headwords and 1,552 additional forms, adapted from [Princeton WordNet 3.0](https://wordnet.princeton.edu/), with the license included in that file. The standalone edition embeds both. For a word missing locally, the reader requests only that clicked word from the [Free Dictionary API](https://dictionaryapi.dev/), not the surrounding text or any typed input. Some specialized names may only have a reference search link. General dictionary senses are not guaranteed to be the intended historical meaning.
+
 ## Explore
 
 - Drag the room to orbit. Shift-drag to pan. Scroll or pinch to zoom. Reset restores the original view.

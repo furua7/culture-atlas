@@ -312,3 +312,22 @@ body.playing{--page:#f7efdf!important;--red:#a33b27!important;--ink:#251c16!impo
  #eg-dev #eg-scene{flex-basis:80%}
  #eg-stage .orbit button{min-width:38px;height:38px}
 }
+
+/* Definitions follow the actual line of type and never change its metrics. */
+.dict-word{display:inline;cursor:help;pointer-events:auto;text-decoration-skip-ink:auto}
+.dict-word:hover,.dict-word:focus-visible,.dict-word.dict-selected{text-decoration:underline;text-underline-offset:.17em;text-decoration-thickness:.075em}
+.dict-word:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+#definition{position:fixed;inset:auto;margin:0;width:min(330px,calc(100% - 20px));max-height:min(410px,calc(100dvh - 20px));overflow:auto;overscroll-behavior:contain;padding:14px 19px 17px;background:#fffaf0;color:#30221a;border:1px solid #8a684766;border-radius:12px;box-shadow:0 4px 10px #38200d0c,0 15px 42px #3215072e;text-align:left;text-transform:none;letter-spacing:normal;font:17px/1.38 Georgia,serif;overflow-wrap:anywhere}
+#definition .dict-top{display:flex;justify-content:space-between;align-items:center;color:#92402b;font:650 11px/1.2 system-ui;letter-spacing:.15em;text-transform:uppercase}
+#definition button{width:36px;height:36px;display:grid;place-items:center;margin:-4px -8px -4px 0;border-radius:50%;font:24px/1 system-ui;color:#5a3b2e}
+#definition button:hover{background:#f2e7d6}
+#definition .dict-head{font:normal 30px/1.07 Georgia,serif;letter-spacing:-.035em;margin:5px 0 11px}
+#definition .dict-body>div+div{margin-top:8px}
+#definition em{margin-right:7px;font:italic 16px/1.3 Georgia,serif;color:#934830}
+#definition .dict-credit{padding-top:9px;margin-top:13px;border-top:1px solid #d9c8af;font:500 12px/1.35 system-ui;color:#705747}
+#definition .dict-credit a{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ #definition:popover-open{animation:dict-in .14s ease-out}
+ #eg-answer:not([hidden])>.eg-results,#eg-answer:not([hidden])>h2{animation:dict-in .25s ease-out}
+ @keyframes dict-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
