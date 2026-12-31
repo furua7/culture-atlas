@@ -63,10 +63,18 @@ h2{font-size:clamp(28px,3.38vw,70px);line-height:1.09;letter-spacing:-.042em}
 .pin.primary .dot{width:14px;border-width:2px}
 .pin.primary i{display:none}
 .pin.primary:hover .dot{transform:scale(1.4)}
-footer{display:flex;gap:1.85vw;align-items:center;margin-inline:calc(-1 * var(--pad));padding:0 calc(var(--pad) + .45vw) 2.5vh;min-height:84px}
+footer{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:1.85vw;row-gap:2px;align-items:center;margin-inline:calc(-1 * var(--pad));padding:0 calc(var(--pad) + .45vw) 2.5vh;min-height:84px}
 .circle{display:grid;place-items:center;border:1.5px solid;border-radius:50%;font-size:clamp(21px,1.8vw,36px);width:1.75em;aspect-ratio:1;flex:none}
-#ruler{display:flex;flex:1;position:relative;height:68px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+#ruler{display:flex;position:relative;height:68px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-y pinch-zoom}
 #ruler::-webkit-scrollbar{display:none}
+#timeline-hint{grid-column:1 / -1;margin:0;padding-top:3px;text-align:center;font:italic 15px/1.3 Georgia,serif}
+.timeline-touch{display:none}
+@media(pointer:coarse){
+  #timeline-hint{font-size:14px}
+  .timeline-wheel{display:none}
+  .timeline-touch{display:inline}
+  #atlas footer .circle{min-width:44px}
+}
 .tick{position:relative;min-width:0;flex:0 0 var(--tick);background:linear-gradient(var(--ink),var(--ink)) 0 25px/100% 2px no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 25%) 0 21px/100% 10px no-repeat;font-size:clamp(18px,1.6vw,30px);padding-top:36px;line-height:1;white-space:nowrap}
 .tick:before{position:absolute;top:17px;height:17px;border-left:2px solid;left:50%;content:""}
 .tick[aria-current]{color:var(--red);font-weight:bold}
@@ -132,7 +140,7 @@ h2{font-size:clamp(28px,6.5vw,40px)}
 .room.square{width:min(100%,49svh)}
 .callout{font-size:14px;right:0;top:81%}
 .pin .dot{width:25px}
-footer{gap:8px;min-height:76px;padding:0 var(--pad) 10px}
+footer{column-gap:8px;min-height:76px;padding:0 var(--pad) 10px}
 .tick{font-size:clamp(14px,3.8vw,20px)}
 .circle{font-size:19px;width:1.9em}
 }

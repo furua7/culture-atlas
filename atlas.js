@@ -217,7 +217,7 @@ async function travel(i,source='direct'){
   if(navigation==='history')return
   const key='#'+rooms[index].year
   if(location.hash!==key)history.pushState(null,'',key)
-  if(navigation==='wheel')window.scrollBy(0,timelineBar.getBoundingClientRect().top-top)
+  if(navigation==='wheel'||navigation==='swipe')window.scrollBy(0,timelineBar.getBoundingClientRect().top-top)
   else window.scrollTo(0,0)
  }finally{
   changing=false
@@ -239,6 +239,32 @@ function centerTimeline(){
  ruler.scrollLeft+=distance+(active.getBoundingClientRect().width-ruler.clientWidth)/2
 }
 new ResizeObserver(centerTimeline).observe(ruler)
+
+// On touch screens, a deliberate horizontal swipe changes eras. Let
+// vertical swipes scroll the page and let taps activate the year buttons.
+let touchStart, swipeAt=-Infinity
+ruler.addEventListener('pointerdown',event=>{
+ if(event.pointerType==='touch'&&event.isPrimary){
+  touchStart={id:event.pointerId,x:event.clientX,y:event.clientY}
+  swipeAt=-Infinity
+ }
+})
+ruler.addEventListener('pointercancel',()=>{touchStart=null})
+ruler.addEventListener('pointerup',event=>{
+ if(touchStart?.id!==event.pointerId)return
+ const dx=event.clientX-touchStart.x, dy=event.clientY-touchStart.y
+ touchStart=null
+ if(Math.abs(dx)<36||Math.abs(dx)<1.5*Math.abs(dy))return
+ swipeAt=performance.now()
+ const next=destination+(dx<0?1:-1)
+ if(next>=0&&next<rooms.length)travel(next,'swipe')
+})
+ruler.addEventListener('click',event=>{
+ if(event.detail&&performance.now()-swipeAt<450){
+  event.preventDefault()
+  event.stopPropagation()
+ }
+},true)
 // Wheel only owns the bottom strip. Leave horizontal trackpad swipes,
 // browser zoom and the 3D canvas's own zoom controls alone.
 let wheelDirection=0,lastWheel=-Infinity,lastStep=-Infinity,wheelPixels=0
